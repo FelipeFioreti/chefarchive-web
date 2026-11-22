@@ -36,6 +36,7 @@
 
         @if (authService.isAdmin()) {
             <app-entity-audit-accordion [entity]="categoryRef" [collapsed]="false"></app-entity-audit-accordion>
+            <app-entity-change-log [entityType]="entityType" [entityUuid]="categoryRef.uuid"></app-entity-change-log>
         }
     </div>
 }

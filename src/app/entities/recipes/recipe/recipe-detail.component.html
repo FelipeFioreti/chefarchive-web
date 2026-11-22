@@ -70,6 +70,7 @@
 
         @if (isAdmin()) {
             <app-entity-audit-accordion [entity]="recipeRef" [collapsed]="false"></app-entity-audit-accordion>
+            <app-entity-change-log [entityType]="entityType" [entityUuid]="recipeRef.uuid"></app-entity-change-log>
         }
 
     </div>

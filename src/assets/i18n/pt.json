@@ -66,7 +66,8 @@
       "view": "Visualizar",
       "save": "Salvar",
       "cancel": "Cancelar",
-      "back": "Voltar"
+      "back": "Voltar",
+      "close": "Fechar"
     },
     "delete": {
       "title": "Confirmar operacao de exclusao",
@@ -77,7 +78,8 @@
       "title": "Detalhes"
     },
     "panels": {
-      "audit": "Auditoria"
+      "audit": "Auditoria",
+      "changeLog": "Historico de alteracoes"
     },
     "validation": {
       "required": "Este campo e obrigatorio.",
@@ -214,6 +216,26 @@
       "error": "Nao foi possivel redefinir a senha.",
       "successTitle": "Senha redefinida",
       "successMessage": "Entre com a sua nova senha."
+    }
+  },
+  "changeLog": {
+    "loading": "Carregando historico...",
+    "error": "Nao foi possivel carregar o historico de alteracoes.",
+    "empty": "Nenhuma alteracao registrada.",
+    "noFieldChanges": "Nenhum campo alterado.",
+    "type": "Tipo",
+    "description": "Descricao",
+    "date": "Data",
+    "actions": "Acoes",
+    "details": "Detalhes",
+    "field": "Campo",
+    "before": "Antes",
+    "after": "Depois",
+    "value": "Valor",
+    "change": {
+      "CREATE": "Criação",
+      "UPDATE": "Alteração",
+      "DELETE": "Exclusão"
     }
   }
 }

@@ -1,0 +1,60 @@
+:host {
+  display: block;
+}
+
+.change-log-card {
+  padding: 0;
+  overflow: hidden;
+}
+
+.change-log-accordion .accordion-item {
+  border: 0;
+  background: transparent;
+}
+
+.change-log-accordion .accordion-button {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 1.2rem 1.4rem;
+  background: linear-gradient(135deg, rgba(255, 250, 243, 0.96), rgba(248, 239, 227, 0.86));
+  color: var(--text);
+  font-weight: 800;
+  box-shadow: none;
+}
+
+.change-log-accordion .accordion-button:focus {
+  box-shadow: inset 0 0 0 1px rgba(216, 120, 46, 0.18);
+}
+
+.change-log-accordion-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: rgba(216, 120, 46, 0.12);
+  color: var(--accent-deep);
+  font-size: 0.8rem;
+}
+
+.change-log-accordion .accordion-body {
+  padding: 0 1.4rem 1.4rem;
+}
+
+.change-log-description {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.change-log-date {
+  color: var(--text-soft);
+  font-size: 0.88rem;
+  white-space: nowrap;
+}
+
+.change-log-message {
+  margin: 1rem 0 0;
+  color: var(--text-soft);
+}

@@ -1,4 +1,5 @@
 import {BaseEntity, IBaseEntity} from './base-entity.model';
+import {EntityType} from '../enums/entity-type';
 
 export interface IUnit extends IBaseEntity {
     name?: string;
@@ -7,6 +8,8 @@ export interface IUnit extends IBaseEntity {
 }
 
 export class Unit extends BaseEntity implements IUnit {
+    static readonly TYPE = EntityType.UNIT;
+
     constructor(
         id?: number,
         uuid?: string,

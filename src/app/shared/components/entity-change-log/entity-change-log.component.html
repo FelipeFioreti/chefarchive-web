@@ -1,0 +1,75 @@
+<section class="entity-card change-log-card">
+    <div ngbAccordion class="change-log-accordion">
+        <div ngbAccordionItem [collapsed]="collapsed()">
+            <h2 ngbAccordionHeader>
+                <button ngbAccordionButton class="change-log-accordion-button">
+                    <span class="change-log-accordion-icon">
+                        <fa-icon icon="clock-rotate-left"></fa-icon>
+                    </span>
+                    <span>{{ 'entity.panels.changeLog' | translate }}</span>
+                </button>
+            </h2>
+
+            <div ngbAccordionCollapse>
+                <div ngbAccordionBody>
+                    <ng-template>
+                        @if (state().loading) {
+                            <p class="change-log-message">{{ 'changeLog.loading' | translate }}</p>
+                        } @else if (state().error) {
+                            <p class="change-log-message">{{ 'changeLog.error' | translate }}</p>
+                        } @else if (state().logs.length === 0) {
+                            <p class="change-log-message">{{ 'changeLog.empty' | translate }}</p>
+                        } @else {
+                            <div class="table-responsive mt-3">
+                                <table class="table table-hover entity-list-table align-middle mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">{{ 'changeLog.type' | translate }}</th>
+                                            <th scope="col">{{ 'changeLog.description' | translate }}</th>
+                                            <th scope="col">{{ 'changeLog.date' | translate }}</th>
+                                            <th scope="col" class="text-end">{{ 'changeLog.actions' | translate }}</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @for (log of state().logs; track log.id) {
+                                            <tr>
+                                                <td [attr.data-label]="'changeLog.type' | translate">
+                                                    <span class="badge {{ changeBadgeClass[log.change] }}">
+                                                        {{ 'changeLog.change.' + log.change | translate }}
+                                                    </span>
+                                                </td>
+                                                <td [attr.data-label]="'changeLog.description' | translate">
+                                                    <span class="change-log-description">{{ log.description }}</span>
+                                                </td>
+                                                <td class="change-log-date" [attr.data-label]="'changeLog.date' | translate">
+                                                    <time [attr.datetime]="log.createdAt">
+                                                        {{ log.createdAt | date:'dd/MM/yyyy HH:mm:ss' }}
+                                                    </time>
+                                                </td>
+                                                <td class="text-end entity-list-table-actions-cell">
+                                                    <div class="list-actions">
+                                                        <button
+                                                                type="button"
+                                                                title="{{ 'changeLog.details' | translate }}"
+                                                                aria-label="{{ 'changeLog.details' | translate }}"
+                                                                (click)="openDetails(log)"
+                                                                class="btn list-action list-action-view">
+                                                            <span class="list-action-icon">
+                                                                <fa-icon icon="eye" [fixedWidth]="true"></fa-icon>
+                                                            </span>
+                                                            <span class="list-action-label">{{ 'changeLog.details' | translate }}</span>
+                                                        </button>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        }
+                    </ng-template>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

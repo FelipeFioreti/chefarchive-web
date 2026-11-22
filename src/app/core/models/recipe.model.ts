@@ -3,6 +3,7 @@ import {ICategory} from "./category.model";
 import {IUser} from "./user.model";
 import {IIngredient} from './ingredient.model';
 import {IStep} from './step.model';
+import {EntityType} from "../enums/entity-type";
 
 export interface IRecipe extends IBaseEntity {
     name?: string;
@@ -15,6 +16,8 @@ export interface IRecipe extends IBaseEntity {
 }
 
 export class Recipe extends BaseEntity implements IRecipe {
+    static readonly TYPE = EntityType.RECIPE;
+
     constructor(
         id?: number,
         uuid?: string,

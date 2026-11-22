@@ -11,6 +11,8 @@ import {AuthService} from "../../../core/services/auth.service";
 import {CategoryActionsService} from "./category-actions.service";
 import {toSignal} from "@angular/core/rxjs-interop";
 import {map} from "rxjs";
+import {EntityChangeLogComponent} from "../../../shared/components/entity-change-log/entity-change-log.component";
+import {Category} from "../../../core/models/category.model";
 
 @Component({
     selector: 'app-category-detail',
@@ -22,10 +24,13 @@ import {map} from "rxjs";
         FontAwesomeModule,
         TranslateModule,
         PageHeaderComponent,
-        EntityAuditAccordionComponent
+        EntityAuditAccordionComponent,
+        EntityChangeLogComponent
     ]
 })
 export class CategoryDetailComponent {
+
+    readonly entityType = Category.TYPE;
 
     private readonly route = inject(ActivatedRoute);
     private readonly destroyRef = inject(DestroyRef);

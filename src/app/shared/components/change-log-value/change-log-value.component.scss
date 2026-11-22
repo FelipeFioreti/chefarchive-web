@@ -1,0 +1,56 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.change-log-value {
+  word-break: break-word;
+}
+
+.change-log-value-empty {
+  color: var(--text-soft);
+}
+
+.change-log-value-before {
+  color: var(--text-soft);
+  text-decoration: line-through;
+}
+
+.change-log-value-after {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.change-log-nested-table {
+  --bs-table-bg: rgba(255, 252, 247, 0.9);
+  --bs-table-border-color: rgba(62, 46, 39, 0.1);
+  font-size: 0.8rem;
+
+  th[scope='col'] {
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-soft);
+    white-space: nowrap;
+  }
+
+  td {
+    word-break: break-word;
+  }
+}
+
+.change-log-nested-table-before {
+  --bs-table-bg: rgba(220, 53, 69, 0.04);
+  color: var(--text-soft);
+}
+
+.change-log-nested-table-after {
+  --bs-table-bg: rgba(25, 135, 84, 0.05);
+}
+
+.change-log-nested-key {
+  font-family: var(--bs-font-monospace);
+  font-weight: 600;
+  white-space: nowrap;
+}
