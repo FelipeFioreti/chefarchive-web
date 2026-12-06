@@ -2,14 +2,29 @@
 <html lang="pt-BR">
 <head>
     <meta charset="utf-8">
-    <title>Receitas</title>
+    <title>ChefArchive</title>
     <base href="/">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#f4ecdc">
+    <meta name="theme-color" content="#f6f0e5" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#17120e" media="(prefers-color-scheme: dark)">
     <link rel="icon" type="image/x-icon" href="assets/favicon.ico">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,600&family=Manrope:wght@400;500;600;700;800&display=swap">
+    <script>
+        (function () {
+            var theme = null;
+            try { theme = localStorage.getItem('ca.theme'); } catch (e) {}
+            if (theme !== 'light' && theme !== 'dark') {
+                theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            }
+            var root = document.documentElement;
+            root.classList.toggle('dark', theme === 'dark');
+            root.setAttribute('data-bs-theme', theme);
+        })();
+    </script>
 </head>
 <body>
 <app-root></app-root>
 </body>
 </html>
-

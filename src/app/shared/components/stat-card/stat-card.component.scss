@@ -1,25 +1,65 @@
-.stat-card {
-  min-height: 170px;
+:host {
+  display: block;
+  min-width: 0;
 }
 
-.stat-card__value {
-  font-size: clamp(2rem, 3.2vw, 3rem);
-  line-height: 1;
+.stat {
+  height: 100%;
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+
+  @media (max-width: 767.98px) {
+    padding: 16px;
+    gap: 10px;
+  }
 }
 
-.stat-card--accent {
-  background:
-    linear-gradient(180deg, rgba(255, 248, 240, 0.98), rgba(255, 238, 220, 0.78)),
-    radial-gradient(circle at top right, rgba(216, 120, 46, 0.18), transparent 34%);
+.stat-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
 }
 
-.stat-card--success {
-  background:
-    linear-gradient(180deg, rgba(249, 253, 250, 0.96), rgba(228, 241, 233, 0.78)),
-    radial-gradient(circle at top right, rgba(53, 116, 92, 0.14), transparent 34%);
+.stat-ic {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
 }
 
-.stat-card--neutral {
-  background: rgba(255, 252, 247, 0.82);
+.stat-val {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.875rem;
+  line-height: 2.25rem;
+  letter-spacing: -0.02em;
+  font-variant-numeric: lining-nums tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+
+  @media (max-width: 575.98px) {
+    font-size: 1.75rem;
+  }
 }
 
+.stat-foot {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.stat-helper {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

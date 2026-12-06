@@ -1,42 +1,42 @@
 @if (category(); as categoryRef) {
-    <div class="entity-page">
-        <app-page-header
-                [headerText]="'global.menu.categories' | translate"
-                [title]="'category.detail.title' | translate">
-            <button
-                    type="button"
-                    ngProjectAs="[page-actions]"
-                    class="btn btn-primary d-inline-flex align-items-center gap-2 px-3"
-                    [routerLink]="['/app/categories', categoryRef.id, 'edit']">
-                <fa-icon icon="pencil-alt"></fa-icon>
-                <span>{{ 'entity.action.edit' | translate }}</span>
-            </button>
+    <app-page-header
+            [title]="categoryRef.name || 'Categoria'"
+            [breadcrumbs]="[{label: 'Administração'}, {label: 'Categorias', link: '/app/categories'}, {label: categoryRef.name || 'Categoria'}]">
+        <a appButton page-actions variant="secondary" icon="pen" label="Editar" [routerLink]="['/app/categories', categoryRef.id, 'edit']"></a>
+        <button appButton page-actions type="button" variant="outline-danger" icon="trash-can" label="Excluir" (click)="delete(categoryRef)"></button>
+    </app-page-header>
 
-            <button
-                    type="button"
-                    ngProjectAs="[page-actions]"
-                    class="btn btn-outline-secondary d-inline-flex align-items-center gap-2 px-3"
-                    (click)="goToView()">
-                <fa-icon icon="arrow-left"></fa-icon>
-                <span>{{ 'entity.action.back' | translate }}</span>
-            </button>
-        </app-page-header>
-
-        <section class="entity-card entity-card-hero">
-            <div class="d-grid gap-4">
-
-                <div class="entity-detail-grid">
-                    <article class="entity-detail-item entity-detail-item-full">
-                        <span class="entity-detail-item-label">{{ 'global.field.name' | translate }}</span>
-                        <strong class="entity-detail-item-value">{{ categoryRef.name }}</strong>
-                    </article>
+    <div class="page-body">
+        <section class="ca-card entity-summary" aria-label="Resumo da categoria">
+            <span class="mono mono-lg" aria-hidden="true"><fa-icon icon="tags"></fa-icon></span>
+            <div class="entity-summary__body">
+                <dl class="kv-grid">
+                    <div>
+                        <dt>{{ 'global.field.name' | translate }}</dt>
+                        <dd class="fw-semibold">{{ categoryRef.name }}</dd>
+                    </div>
+                    <div>
+                        <dt>Receitas nesta categoria</dt>
+                        <dd>{{ recipeCount() }}</dd>
+                    </div>
+                </dl>
+                <hr class="rule">
+                <div class="meta">
+                    @if (categoryRef.createdAt) {
+                        <span><fa-icon [icon]="['far', 'calendar']" aria-hidden="true"></fa-icon>Criada em {{ categoryRef.createdAt | date: 'dd/MM/yyyy' }}</span>
+                    }
+                    @if (categoryRef.updatedAt) {
+                        <span><fa-icon icon="clock-rotate-left" aria-hidden="true"></fa-icon>Atualizada em {{ categoryRef.updatedAt | date: 'dd/MM/yyyy, HH:mm' }}</span>
+                    }
                 </div>
             </div>
         </section>
 
         @if (authService.isAdmin()) {
-            <app-entity-audit-accordion [entity]="categoryRef" [collapsed]="false"></app-entity-audit-accordion>
-            <app-entity-change-log [entityType]="entityType" [entityUuid]="categoryRef.uuid"></app-entity-change-log>
+            <section class="ca-card audit-panel" aria-label="Auditoria e histórico">
+                <app-entity-audit-accordion [entity]="categoryRef"></app-entity-audit-accordion>
+                <app-entity-change-log [entityType]="entityType" [entityUuid]="categoryRef.uuid"></app-entity-change-log>
+            </section>
         }
     </div>
 }

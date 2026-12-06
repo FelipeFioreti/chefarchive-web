@@ -62,6 +62,7 @@ export const recipeRoute: Routes = [
     {
         path: 'new',
         component: RecipeUpdateComponent,
+        canDeactivate: [(component: RecipeUpdateComponent) => component.canLeave()],
         resolve: {
             recipe: recipeResolve
         },
@@ -72,6 +73,7 @@ export const recipeRoute: Routes = [
     {
         path: ':id/edit',
         component: RecipeUpdateComponent,
+        canDeactivate: [(component: RecipeUpdateComponent) => component.canLeave()],
         resolve: {
             recipe: recipeResolve
         },

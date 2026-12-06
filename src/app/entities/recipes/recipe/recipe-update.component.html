@@ -1,178 +1,238 @@
 @if (recipe(); as currentRecipe) {
-    <div class="entity-page">
-        <app-page-header
-                [headerText]="'global.menu.recipes' | translate"
-                [title]="(currentRecipe.id ? 'recipe.home.editLabel' : 'recipe.home.createLabel') | translate">
-            <button type="button" ngProjectAs="[page-actions]"
-                    class="btn btn-outline-secondary d-inline-flex align-items-center gap-2 px-3"
-                    (click)="cancel()">
-                <fa-icon icon="ban"></fa-icon>
-                <span>{{ 'entity.action.cancel' | translate }}</span>
-            </button>
+    <app-page-header [title]="pageTitle()" [breadcrumbs]="breadcrumbs()">
+        <button appButton page-actions type="button" variant="secondary" icon="xmark" [label]="'entity.action.cancel' | translate" [disabled]="isSaving()" (click)="cancel()"></button>
+        <button appButton page-actions type="submit" form="recipe-form" icon="check" label="Salvar" loadingText="Salvando…" [loading]="isSaving()"></button>
+    </app-page-header>
 
-            <button type="submit" form="recipe-form" ngProjectAs="[page-actions]"
-                    class="btn btn-primary d-inline-flex align-items-center gap-2 px-3"
-                    [disabled]="editForm.invalid || isSaving()">
-                <fa-icon icon="save"></fa-icon>
-                <span>{{ 'entity.action.save' | translate }}</span>
-            </button>
-        </app-page-header>
+    <form id="recipe-form" class="recipe-form" novalidate [formGroup]="editForm" (ngSubmit)="save()">
+        <div class="recipe-form__layout">
+            <div class="recipe-form__main">
+                <p class="t-sm soft">Campos com <span class="required-mark ms-0">*</span> são obrigatórios.</p>
 
-        <form id="recipe-form" name="editForm" role="form" class="entity-form" novalidate
-              (ngSubmit)="save()" [formGroup]="editForm">
-            <section class="entity-card entity-card-hero">
-                <div class="d-flex flex-column gap-1 mb-4">
-                    <h2 class="h4 mb-0">{{ 'recipe.basicInfo' | translate }}</h2>
-                    <span class="text-muted">{{ 'recipe.basicInfoHint' | translate }}</span>
-                </div>
+                @if (submitted() && issues().length) {
+                    <div #errorSummary class="alert alert-danger scroll-target" role="alert" tabindex="-1" aria-labelledby="error-summary-title">
+                        <fa-icon class="alert-icon" icon="circle-exclamation" aria-hidden="true"></fa-icon>
+                        <div class="alert-body">
+                            <strong class="alert-title d-block" id="error-summary-title">
+                                Revise {{ issues().length }} {{ issues().length === 1 ? 'campo' : 'campos' }} antes de salvar.
+                            </strong>
+                            <ul class="error-summary-list">
+                                @for (issue of issues(); track issue.id) {
+                                    <li><a [href]="'#' + issue.id" (click)="focusField($event, issue.id)">{{ issue.label }}</a></li>
+                                }
+                            </ul>
+                        </div>
+                    </div>
+                }
 
-                <div class="row g-4">
-                    <app-form-field class="col-lg-7" [label]="'global.field.name' | translate">
-                        <app-text-input formControlName="name" [maxlength]="255"/>
+                <section id="sec-info" class="ca-card form-section scroll-target" aria-labelledby="sec-info-title">
+                    <div class="section-heading">
+                        <span class="section-index" aria-hidden="true">1</span>
+                        <h2 id="sec-info-title" class="t-h2">Informações básicas</h2>
+                    </div>
 
-                        <ng-container fieldErrors>
-                            @if (editForm.get('name')?.errors?.['minlength']) {
-                                <small>{{ 'entity.validation.minlength' | translate: {min: 1} }}</small>
-                            }
-                            @if (editForm.get('name')?.errors?.['maxlength']) {
-                                <small>{{ 'entity.validation.maxlength' | translate: {max: 255} }}</small>
-                            }
-                        </ng-container>
-                    </app-form-field>
+                    <div class="form-grid">
+                        <app-form-field [label]="'global.field.name' | translate">
+                            <app-text-input inputId="recipe-name" formControlName="name" [maxlength]="255"
+                                            placeholder="Ex.: Bolo de cenoura"/>
+                            <ng-container fieldErrors>
+                                @if (editForm.get('name')?.errors?.['maxlength']) {
+                                    <small>{{ 'entity.validation.maxlength' | translate: {max: 255} }}</small>
+                                }
+                            </ng-container>
+                        </app-form-field>
 
-                    <app-form-field class="col-lg-5" [label]="'recipe.category' | translate">
-                        <app-select
-                                formControlName="category"
-                                bindLabel="name"
-                                [items]="categories()"
-                                [placeholder]="'recipe.categoryPlaceholder' | translate"/>
-                    </app-form-field>
+                        <app-form-field [label]="'recipe.category' | translate">
+                            <app-select
+                                    inputId="recipe-category"
+                                    formControlName="category"
+                                    bindLabel="name"
+                                    [searchable]="categories().length > 8"
+                                    [items]="categories()"
+                                    [placeholder]="'recipe.categoryPlaceholder' | translate"/>
+                        </app-form-field>
+                    </div>
 
-                    <app-form-field class="col-12" [label]="'recipe.description' | translate">
-                        <app-textarea formControlName="description"/>
-
+                    <app-form-field [label]="'recipe.description' | translate" hint="Aparece nos cards e no topo da receita.">
+                        <app-textarea inputId="recipe-description" formControlName="description" [maxlength]="2000" showCount
+                                      placeholder="Conte em poucas linhas o que torna esta receita especial."/>
                         <ng-container fieldErrors>
                             @if (editForm.get('description')?.errors?.['maxlength']) {
                                 <small>{{ 'entity.validation.maxlength' | translate: {max: 2000} }}</small>
                             }
                         </ng-container>
                     </app-form-field>
-                </div>
-            </section>
+                </section>
 
-            <section class="entity-card mt-4">
-                <div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3 mb-4">
-                    <div>
-                        <h2 class="h4 mb-1">{{ 'recipe.ingredients' | translate }}</h2>
-                        <span class="text-muted">{{ 'recipe.ingredientsHint' | translate }}</span>
+                <section id="sec-ing" class="ca-card form-section scroll-target" aria-labelledby="sec-ing-title">
+                    <div class="section-heading">
+                        <span class="section-index" aria-hidden="true">2</span>
+                        <h2 id="sec-ing-title" class="t-h2">{{ 'recipe.ingredients' | translate }}</h2>
+                        <span class="chip chip-neutral ms-auto">{{ ingredients.length }} {{ ingredients.length === 1 ? 'item' : 'itens' }}</span>
                     </div>
-                    <button type="button" class="btn btn-outline-primary align-self-start align-self-sm-center"
-                            (click)="addIngredient()">
-                        <fa-icon icon="plus"></fa-icon>
-                        {{ 'recipe.addIngredient' | translate }}
-                    </button>
-                </div>
 
-                @if (ingredients.length) {
-                    <div class="table-responsive recipe-ingredients-table">
-                        <table class="table entity-list-table align-middle mb-0">
-                            <thead>
-                            <tr>
-                                <th scope="col">{{ 'recipe.ingredientName' | translate }}</th>
-                                <th scope="col" style="width: 200px;">{{ 'recipe.quantity' | translate }}</th>
-                                <th scope="col" style="width: 260px;">{{ 'recipe.unit' | translate }}</th>
-                                <th scope="col" class="text-end"
-                                    style="width: 88px;">{{ 'recipe.actions' | translate }}
-                                </th>
-                            </tr>
-                            </thead>
-                            <tbody formArrayName="ingredients">
-                                @for (ingredient of ingredients.controls; track ingredient; let i = $index) {
-                                    <tr [formGroupName]="i">
-                                        <td [attr.data-label]="'recipe.ingredientName' | translate">
-                                            <app-text-input
-                                                    formControlName="name"
-                                                    [placeholder]="'recipe.ingredientNamePlaceholder' | translate"/>
-                                        </td>
-                                        <td [attr.data-label]="'recipe.quantity' | translate">
-                                            <app-number-input
-                                                    formControlName="quantity"
-                                                    [min]="1"
-                                                    [step]="1"
-                                                    [placeholder]="'recipe.quantityPlaceholder' | translate"/>
-                                        </td>
-                                        <td [attr.data-label]="'recipe.unit' | translate">
-                                            <app-select
-                                                    formControlName="unit"
-                                                    bindLabel="name"
-                                                    appendTo="body"
-                                                    [items]="units()"
-                                                    [clearable]="false"
-                                                    [placeholder]="'recipe.unitPlaceholder' | translate">
-                                                <ng-template appSelectOption let-item>{{ item.name }} {{ item.abbreviation ? `(${item.abbreviation})` : '' }}</ng-template>
-                                            </app-select>
-                                        </td>
-                                        <td class="text-end entity-list-table-actions-cell"
-                                            [attr.data-label]="'recipe.actions' | translate">
-                                            <button type="button" class="btn btn-outline-danger"
-                                                    (click)="removeIngredient(i)"
-                                                    [attr.aria-label]="'recipe.removeIngredient' | translate">
-                                                <fa-icon icon="trash"></fa-icon>
-                                            </button>
-                                        </td>
-                                    </tr>
-                                }
-                            </tbody>
-                        </table>
-                    </div>
-                } @else {
-                    <p class="text-muted mb-0">{{ 'recipe.noIngredients' | translate }}</p>
-                }
-            </section>
-
-            <section class="entity-card mt-4">
-                <div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3 mb-4">
-                    <div>
-                        <h2 class="h4 mb-1">{{ 'recipe.steps' | translate }}</h2>
-                        <span class="text-muted">{{ 'recipe.stepsHint' | translate }}</span>
-                    </div>
-                    <button type="button" class="btn btn-outline-primary align-self-start align-self-sm-center"
-                            (click)="addStep()">
-                        <fa-icon icon="plus"></fa-icon>
-                        {{ 'recipe.addStep' | translate }}
-                    </button>
-                </div>
-
-                <div formArrayName="steps" class="d-grid gap-3">
-                    @for (step of steps.controls; track step; let i = $index) {
-                        <div class="input-group" [formGroupName]="i" [attr.data-step-index]="i"
-                             [class.opacity-50]="draggedStepIndex() === i">
-                            <button type="button" class="btn btn-outline-secondary"
-                                    (pointerdown)="startStepDrag(i, $event)"
-                                    (pointermove)="moveStepDrag($event)"
-                                    (pointerup)="endStepDrag($event)" (pointercancel)="endStepDrag($event)"
-                                    [attr.aria-label]="'recipe.dragStep' | translate"
-                                    [title]="'recipe.dragStep' | translate" style="touch-action: none; cursor: grab;">
-                                <fa-icon icon="grip-vertical"></fa-icon>
-                            </button>
-                            <span class="input-group-text">{{ i + 1 }}</span>
-                            <!-- Fica nativo: o input-group do Bootstrap só estiliza filhos diretos. -->
-                            <textarea appInput formControlName="description"
-                                      [placeholder]="'recipe.stepPlaceholder' | translate"></textarea>
-                            <button type="button" class="btn btn-outline-danger" (click)="removeStep(i)"
-                                    [attr.aria-label]="'recipe.removeStep' | translate">
-                                <fa-icon icon="trash"></fa-icon>
-                            </button>
+                    @if (ingredients.length) {
+                        <div class="ing-table" formArrayName="ingredients">
+                            <div class="ing-head" aria-hidden="true">
+                                <span>Nome<span class="required-mark">*</span></span>
+                                <span>Quantidade<span class="required-mark">*</span></span>
+                                <span>Unidade<span class="required-mark">*</span></span>
+                                <span></span>
+                            </div>
+                            @for (ingredient of ingredients.controls; track ingredient; let i = $index) {
+                                <fieldset class="ing-row" [formGroupName]="i">
+                                    <legend class="visually-hidden">Ingrediente {{ i + 1 }}</legend>
+                                    <div class="ing-cell ing-cell--name">
+                                        <label class="ing-label form-label" [for]="'ing-name-' + i">Nome<span class="required-mark">*</span></label>
+                                        <app-text-input
+                                                [inputId]="'ing-name-' + i"
+                                                formControlName="name"
+                                                [placeholder]="'recipe.ingredientNamePlaceholder' | translate"/>
+                                        @if (isTouchedInvalid(ingredient.get('name'))) {
+                                            <div class="invalid-feedback d-block">
+                                                <fa-icon icon="circle-exclamation" aria-hidden="true"></fa-icon>Informe o nome.
+                                            </div>
+                                        }
+                                    </div>
+                                    <div class="ing-cell ing-cell--qty">
+                                        <label class="ing-label form-label" [for]="'ing-qty-' + i">Quantidade<span class="required-mark">*</span></label>
+                                        <app-number-input
+                                                [inputId]="'ing-qty-' + i"
+                                                formControlName="quantity"
+                                                [step]="'any'"
+                                                placeholder="Qtd."/>
+                                        @if (isTouchedInvalid(ingredient.get('quantity'))) {
+                                            <div class="invalid-feedback d-block">
+                                                <fa-icon icon="circle-exclamation" aria-hidden="true"></fa-icon>
+                                                {{ ingredient.get('quantity')?.hasError('min') ? 'Use 1 ou mais.' : 'Informe a quantidade.' }}
+                                            </div>
+                                        }
+                                    </div>
+                                    <div class="ing-cell ing-cell--unit">
+                                        <label class="ing-label form-label" [for]="'ing-unit-' + i">Unidade<span class="required-mark">*</span></label>
+                                        <app-select
+                                                [inputId]="'ing-unit-' + i"
+                                                formControlName="unit"
+                                                bindLabel="name"
+                                                appendTo="body"
+                                                [searchable]="units().length > 8"
+                                                [items]="units()"
+                                                [clearable]="false"
+                                                [placeholder]="'recipe.unitPlaceholder' | translate">
+                                            <ng-template appSelectOption let-item>
+                                                {{ item.name }}@if (item.abbreviation) {<span class="soft ms-1">{{ item.abbreviation }}</span>}
+                                            </ng-template>
+                                        </app-select>
+                                        @if (isTouchedInvalid(ingredient.get('unit'))) {
+                                            <div class="invalid-feedback d-block">
+                                                <fa-icon icon="circle-exclamation" aria-hidden="true"></fa-icon>Escolha a unidade.
+                                            </div>
+                                        }
+                                    </div>
+                                    <div class="ing-cell ing-cell--remove">
+                                        <button appIconButton type="button" variant="danger-ghost" icon="trash-can"
+                                                [label]="'Remover ingrediente ' + (i + 1)"
+                                                (click)="removeIngredient(i)"></button>
+                                    </div>
+                                </fieldset>
+                            }
                         </div>
-                    } @empty {
-                        <p class="text-muted mb-0">{{ 'recipe.noSteps' | translate }}</p>
+                    } @else {
+                        <p class="t-sm soft mb-0">{{ 'recipe.noIngredients' | translate }}</p>
                     }
-                </div>
-            </section>
-        </form>
 
-        @if (currentRecipe.id && isAdmin()) {
-            <app-entity-audit-accordion [entity]="currentRecipe"></app-entity-audit-accordion>
-        }
-    </div>
+                    <button appButton type="button" variant="dashed" block icon="plus" [label]="'recipe.addIngredient' | translate" (click)="addIngredient()"></button>
+                </section>
+
+                <section id="sec-prep" class="ca-card form-section scroll-target" aria-labelledby="sec-prep-title">
+                    <div class="section-heading">
+                        <span class="section-index" aria-hidden="true">3</span>
+                        <h2 id="sec-prep-title" class="t-h2">Modo de preparo</h2>
+                    </div>
+
+                    <span class="visually-hidden" aria-live="polite">{{ announcement() }}</span>
+
+                    @if (steps.length) {
+                        <ol class="step-edit-list" formArrayName="steps">
+                            @for (step of steps.controls; track step; let i = $index; let first = $first; let last = $last) {
+                                <li class="step-edit" [formGroupName]="i" [attr.data-step-index]="i"
+                                    [class.is-dragging]="draggedStepIndex() === i">
+                                    <button appIconButton type="button" class="step-edit__handle" icon="grip-vertical"
+                                            [label]="'Arrastar passo ' + (i + 1)"
+                                            (pointerdown)="startStepDrag(i, $event)"
+                                            (pointermove)="moveStepDrag($event)"
+                                            (pointerup)="endStepDrag($event)"
+                                            (pointercancel)="endStepDrag($event)"></button>
+                                    <span class="step-n" aria-hidden="true">{{ i + 1 }}</span>
+                                    <div class="step-edit__field">
+                                        <label class="visually-hidden" [for]="'step-' + i">Passo {{ i + 1 }}</label>
+                                        <app-textarea
+                                                [inputId]="'step-' + i"
+                                                formControlName="description"
+                                                [rows]="2"
+                                                [minHeight]="72"
+                                                [placeholder]="'recipe.stepPlaceholder' | translate"/>
+                                        @if (isTouchedInvalid(step.get('description'))) {
+                                            <div class="invalid-feedback d-block mt-1">
+                                                <fa-icon icon="circle-exclamation" aria-hidden="true"></fa-icon>Descreva este passo.
+                                            </div>
+                                        }
+                                    </div>
+                                    <div class="step-edit__move">
+                                        <button appIconButton type="button" size="sm" icon="arrow-up" [id]="'step-move-up-' + i"
+                                                [label]="'Mover passo ' + (i + 1) + ' para cima'"
+                                                [disabled]="first" (click)="moveStepBy(i, -1)"></button>
+                                        <button appIconButton type="button" size="sm" icon="arrow-down" [id]="'step-move-down-' + i"
+                                                [label]="'Mover passo ' + (i + 1) + ' para baixo'"
+                                                [disabled]="last" (click)="moveStepBy(i, 1)"></button>
+                                    </div>
+                                    <button appIconButton type="button" variant="danger-ghost" class="step-edit__remove" icon="trash-can"
+                                            [label]="'Remover passo ' + (i + 1)"
+                                            (click)="removeStep(i)"></button>
+                                </li>
+                            }
+                        </ol>
+                    } @else {
+                        <p class="t-sm soft mb-0">{{ 'recipe.noSteps' | translate }}</p>
+                    }
+
+                    <button appButton type="button" variant="dashed" block icon="plus" [label]="'recipe.addStep' | translate" (click)="addStep()"></button>
+                </section>
+
+                @if (currentRecipe.id && isAdmin()) {
+                    <section class="ca-card audit-panel" aria-label="Auditoria">
+                        <app-entity-audit-accordion [entity]="currentRecipe"></app-entity-audit-accordion>
+                    </section>
+                }
+            </div>
+
+            @if (viewport.isWide()) {
+                <aside class="recipe-form__index" aria-label="Seções do formulário">
+                    <div class="ca-card form-index">
+                        <span class="t-over soft form-index__title">Nesta página</span>
+                        <a href="#sec-info" class="form-index__link" (click)="goToSection($event, 'sec-info')">
+                            <ng-container *ngTemplateOutlet="statusTpl; context: {bad: submitted() && sectionHasIssue('info')}"></ng-container>
+                            Informações básicas
+                        </a>
+                        <a href="#sec-ing" class="form-index__link" (click)="goToSection($event, 'sec-ing')">
+                            <ng-container *ngTemplateOutlet="statusTpl; context: {bad: submitted() && sectionHasIssue('ingredients')}"></ng-container>
+                            Ingredientes
+                        </a>
+                        <a href="#sec-prep" class="form-index__link" (click)="goToSection($event, 'sec-prep')">
+                            <ng-container *ngTemplateOutlet="statusTpl; context: {bad: submitted() && sectionHasIssue('steps')}"></ng-container>
+                            Modo de preparo
+                        </a>
+                    </div>
+                </aside>
+            }
+        </div>
+    </form>
 }
+
+<ng-template #statusTpl let-bad="bad">
+    @if (bad) {
+        <span class="bool bool-warn form-index__status" aria-label="Com pendências">!</span>
+    } @else {
+        <span class="bool bool-yes form-index__status" aria-hidden="true"><fa-icon icon="check"></fa-icon></span>
+    }
+</ng-template>

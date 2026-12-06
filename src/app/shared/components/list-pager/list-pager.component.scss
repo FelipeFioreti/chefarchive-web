@@ -1,0 +1,92 @@
+:host {
+  display: block;
+}
+
+.pager-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 14px 24px;
+  border-top: 1px solid var(--border);
+
+  @media (max-width: 767.98px) {
+    padding: 12px 16px;
+  }
+}
+
+.pager-info {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+
+  b {
+    color: var(--text);
+    font-weight: 700;
+  }
+}
+
+.pager-size .form-select {
+  height: 36px;
+  width: auto;
+  padding: 0 36px 0 12px;
+  font-size: 0.875rem;
+  border-radius: 10px;
+  background-position: right 10px center;
+}
+
+.pager {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.pg {
+  min-width: 36px;
+  height: 36px;
+  padding: 0 8px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-soft);
+  font: 600 0.875rem var(--font-sans);
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background-color var(--dur), color var(--dur);
+
+  &:hover:not(:disabled):not(.active) {
+    background: var(--body-bg-strong);
+    color: var(--text);
+  }
+
+  &.active {
+    background: var(--accent-deep);
+    color: var(--on-accent);
+  }
+
+  &:disabled {
+    color: var(--disabled-text);
+    cursor: not-allowed;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--focus-color);
+    outline-offset: 2px;
+  }
+
+  @media (max-width: 991.98px) {
+    min-width: 44px;
+    height: 44px;
+  }
+}
+
+.pg-gap {
+  cursor: default;
+}
+
+.pg-count {
+  padding: 0 6px;
+}

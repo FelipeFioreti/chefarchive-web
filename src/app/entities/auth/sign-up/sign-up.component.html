@@ -1,6 +1,6 @@
 <app-auth-layout
         wide
-        [headerText]="'auth.signUp.headerText' | translate"
+        [subtitle]="'auth.signUp.subtitle' | translate"
         [title]="'auth.signUp.title' | translate"
         [footerText]="'auth.signUp.footerText' | translate"
         [footerLinkLabel]="'auth.signUp.footerLink' | translate"
@@ -12,6 +12,7 @@
                 [error]="'auth.validation.name' | translate">
             <app-text-input
                     autocomplete="name"
+                    icon="user"
                     formControlName="name"
                     [placeholder]="'auth.placeholder.name' | translate"/>
         </app-form-field>
@@ -22,6 +23,7 @@
                 [error]="'auth.validation.email' | translate">
             <app-text-input
                     type="email"
+                    icon="envelope"
                     autocomplete="email"
                     formControlName="email"
                     [placeholder]="'auth.placeholder.email' | translate"/>
@@ -63,9 +65,10 @@
                 appButton
                 type="submit"
                 block
+                size="lg"
                 [loading]="isSubmitting()"
-                [loadingText]="'auth.signUp.submitting' | translate">
-            {{ 'auth.signUp.submit' | translate }}
-        </button>
+                icon="user-plus"
+                [label]="'auth.signUp.submit' | translate"
+                [loadingText]="'auth.signUp.submitting' | translate"></button>
     </form>
 </app-auth-layout>

@@ -1,77 +1,98 @@
 @if (recipe(); as recipeRef) {
-    <div class="entity-page">
-        <app-page-header
-                [headerText]="'global.menu.recipes' | translate"
-                [title]="'recipe.detail.title' | translate">
-            <button
-                    type="button"
-                    ngProjectAs="[page-actions]"
-                    class="btn btn-primary d-inline-flex align-items-center gap-2 px-3"
-                    [routerLink]="['/app/recipes', recipeRef.id, 'edit']">
-                <fa-icon icon="pencil-alt"></fa-icon>
-                <span>{{ 'entity.action.edit' | translate }}</span>
-            </button>
+    <app-page-header [title]="recipeRef.name || 'Receita'" [breadcrumbs]="breadcrumbs()" hideTitleOnMobile>
+        <a appButton page-actions variant="secondary" icon="pen" label="Editar" [routerLink]="['/app/recipes', recipeRef.id, 'edit']"></a>
+        <button appButton page-actions type="button" variant="outline-danger" icon="trash-can" label="Excluir" (click)="delete()"></button>
+    </app-page-header>
 
-            <button
-                    type="button"
-                    ngProjectAs="[page-actions]"
-                    class="btn btn-outline-secondary d-inline-flex align-items-center gap-2 px-3"
-                    (click)="recipeActionsService.goToList()">
-                <fa-icon icon="arrow-left"></fa-icon>
-                <span>{{ 'entity.action.back' | translate }}</span>
-            </button>
-        </app-page-header>
-
-        <section class="entity-card entity-card-hero">
-            <div class="d-grid gap-4">
-                <div class="d-flex flex-column flex-xl-row align-items-start justify-content-between gap-3">
-                    <div class="d-grid gap-2">
-                        <h2>{{ recipeRef.name }}</h2>
-                    </div>
-
-                    <div class="entity-pill">
-                        {{ recipeRef.category?.name }}
-                    </div>
-                </div>
-
-                <div class="entity-detail-grid">
-
-                    <article class="entity-detail-item entity-detail-item-full">
-                        <span class="entity-detail-item-label">{{ 'recipe.description' | translate }}</span>
-                        <div class="entity-detail-item-value entity-detail-item-value-body">
-                            {{ recipeRef.description }}
-                        </div>
-                    </article>
-
-                    <article class="entity-detail-item entity-detail-item-full">
-                        <span class="entity-detail-item-label">{{ 'recipe.ingredients' | translate }}</span>
-                        <ul class="mb-0">
-                            @for (ingredient of recipeRef.ingredients || []; track ingredient.id) {
-                                <li>{{ ingredient.quantity }}{{ ingredient.unit?.showAbbreviation ? ingredient.unit?.abbreviation : '' }} {{ ingredient.name }}</li>
-                            } @empty {
-                                <li>{{ 'recipe.noIngredients' | translate }}</li>
-                            }
-                        </ul>
-                    </article>
-
-                    <article class="entity-detail-item entity-detail-item-full">
-                        <span class="entity-detail-item-label">{{ 'recipe.steps' | translate }}</span>
-                        <ol class="mb-0">
-                            @for (step of recipeRef.steps || []; track step.id) {
-                                <li>{{ step.description }}</li>
-                            } @empty {
-                                <li>{{ 'recipe.noSteps' | translate }}</li>
-                            }
-                        </ol>
-                    </article>
+    <div class="page-body">
+        <section class="ca-card summary" aria-label="Resumo da receita">
+            <span class="mono mono-lg summary__mono" aria-hidden="true">{{ initial() }}</span>
+            <div class="summary__body">
+                <h2 class="summary__title">{{ recipeRef.name }}</h2>
+                <span class="chip align-self-start">{{ recipeRef.category?.name || 'Sem categoria' }}</span>
+                @if (recipeRef.description) {
+                    <p class="summary__desc">{{ recipeRef.description }}</p>
+                }
+                <hr class="rule summary__rule">
+                <div class="meta summary__meta">
+                    @if (recipeRef.createdAt) {
+                        <span><fa-icon [icon]="['far', 'calendar']" aria-hidden="true"></fa-icon>Criada em {{ recipeRef.createdAt | date: 'dd/MM/yyyy' }}</span>
+                    }
+                    @if (recipeRef.updatedAt) {
+                        <span><fa-icon icon="clock-rotate-left" aria-hidden="true"></fa-icon>Atualizada em {{ recipeRef.updatedAt | date: 'dd/MM/yyyy, HH:mm' }}</span>
+                    }
+                    <span><fa-icon icon="list-ul" aria-hidden="true"></fa-icon>{{ ingredients().length }} ingredientes · {{ steps().length }} passos</span>
                 </div>
             </div>
         </section>
 
-        @if (isAdmin()) {
-            <app-entity-audit-accordion [entity]="recipeRef" [collapsed]="false"></app-entity-audit-accordion>
-            <app-entity-change-log [entityType]="entityType" [entityUuid]="recipeRef.uuid"></app-entity-change-log>
-        }
+        <div class="detail-columns">
+            <section class="ca-card detail-ingredients" aria-labelledby="ingredients-title">
+                <div class="card-title-row">
+                    <h2 id="ingredients-title" class="t-h2">{{ 'recipe.ingredients' | translate }}</h2>
+                    @if (ingredients().length) {
+                        <span class="t-cap soft num" aria-live="polite">{{ doneCount() }} de {{ ingredients().length }} separados</span>
+                    }
+                </div>
 
+                @if (ingredients().length) {
+                    <div class="ca-progress ca-progress--success" aria-hidden="true"><span [style.width]="progress()"></span></div>
+                    <ul class="ingredient-list">
+                        @for (item of ingredients(); track item.key) {
+                            <li>
+                                <label class="ingredient" [class.is-done]="checked().has(item.key)">
+                                    <input
+                                            type="checkbox"
+                                            class="form-check-input"
+                                            [checked]="checked().has(item.key)"
+                                            [attr.aria-label]="item.label"
+                                            (change)="toggle(item.key, $any($event.target).checked)">
+                                    <span class="ingredient__text">
+                                        <span class="ingredient__name">{{ item.name }}</span>
+                                        @if (item.quantity) {
+                                            <span class="ingredient__qty num">{{ item.quantity }}</span>
+                                        }
+                                    </span>
+                                </label>
+                            </li>
+                        }
+                    </ul>
+                    @if (doneCount()) {
+                        <button appButton type="button" variant="ghost" size="sm" class="align-self-start" icon="rotate-left" label="Desmarcar todos" (click)="resetChecked()"></button>
+                    }
+                } @else {
+                    <p class="soft mb-0">{{ 'recipe.noIngredients' | translate }}</p>
+                }
+            </section>
+
+            <section class="ca-card detail-steps" aria-labelledby="steps-title">
+                <h2 id="steps-title" class="t-h2">Modo de preparo</h2>
+                @if (steps().length) {
+                    <ol class="step-list">
+                        @for (step of steps(); track step.id ?? $index; let i = $index; let last = $last) {
+                            <li class="step" [class.step--last]="last">
+                                <div class="step__rail" aria-hidden="true">
+                                    <span class="step-n">{{ i + 1 }}</span>
+                                    <span class="step__line"></span>
+                                </div>
+                                <div class="step__body">
+                                    <span class="t-over ink">Passo {{ i + 1 }}</span>
+                                    <p class="step__text">{{ step.description }}</p>
+                                </div>
+                            </li>
+                        }
+                    </ol>
+                } @else {
+                    <p class="soft mb-0">{{ 'recipe.noSteps' | translate }}</p>
+                }
+            </section>
+        </div>
+
+        @if (isAdmin()) {
+            <section class="ca-card audit-panel" aria-label="Auditoria e histórico">
+                <app-entity-audit-accordion [entity]="recipeRef"></app-entity-audit-accordion>
+                <app-entity-change-log [entityType]="entityType" [entityUuid]="recipeRef.uuid"></app-entity-change-log>
+            </section>
+        }
     </div>
 }

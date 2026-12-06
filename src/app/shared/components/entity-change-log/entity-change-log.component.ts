@@ -6,11 +6,11 @@ import {NgbAccordionModule, NgbModal} from '@ng-bootstrap/ng-bootstrap';
 import {TranslateModule} from '@ngx-translate/core';
 import {catchError, map, of, startWith, switchMap} from 'rxjs';
 
-import {ChangeLogChange} from '../../../core/enums/change-log-change';
 import {EntityType} from '../../../core/enums/entity-type';
 import {IChangeLog} from '../../../core/models/change-log.model';
 import {ChangeLogService} from '../../../core/services/change-log.service';
 import {ChangeLogDetailModalComponent} from '../change-log-detail-modal/change-log-detail-modal.component';
+import {IconButtonComponent} from '../../ui/atoms/icon-button/icon-button.component';
 
 interface ChangeLogState {
     loading: boolean;
@@ -27,7 +27,8 @@ const loadingState: ChangeLogState = {loading: true, error: false, logs: []};
         CommonModule,
         FontAwesomeModule,
         TranslateModule,
-        NgbAccordionModule
+        NgbAccordionModule,
+        IconButtonComponent
     ],
     templateUrl: './entity-change-log.component.html',
     styleUrls: ['./entity-change-log.component.scss'],
@@ -40,12 +41,6 @@ export class EntityChangeLogComponent {
     readonly entityType = input.required<EntityType>();
     readonly entityUuid = input<string | null | undefined>(null);
     readonly collapsed = input(true);
-
-    readonly changeBadgeClass: Record<ChangeLogChange, string> = {
-        [ChangeLogChange.CREATE]: 'text-bg-success',
-        [ChangeLogChange.UPDATE]: 'text-bg-primary',
-        [ChangeLogChange.DELETE]: 'text-bg-danger'
-    };
 
     private readonly query = computed(() => ({entityType: this.entityType(), entityUuid: this.entityUuid()}));
 
@@ -66,11 +61,17 @@ export class EntityChangeLogComponent {
         {initialValue: loadingState}
     );
 
+    readonly sortedLogs = computed(() =>
+        [...this.state().logs].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+    );
+
     openDetails(log: IChangeLog): void {
         const modalRef = this.modalService.open(ChangeLogDetailModalComponent, {
-            size: 'lg',
             scrollable: true,
-            windowClass: 'app-top-modal'
+            centered: true,
+            fullscreen: 'sm',
+            ariaLabelledBy: 'change-log-modal-title',
+            windowClass: 'ca-modal ca-modal-lg'
         });
 
         modalRef.componentInstance.changeLog = log;

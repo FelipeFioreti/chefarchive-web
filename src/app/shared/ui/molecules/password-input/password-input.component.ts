@@ -2,12 +2,12 @@ import { ChangeDetectionStrategy, Component, computed, forwardRef, input, signal
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { TranslateModule } from '@ngx-translate/core';
 import { BaseControl } from '../../atoms/base-control/base-control.directive';
-import { ButtonComponent } from '../../atoms/button/button.component';
 import { InputDirective } from '../../atoms/input/input.directive';
+import { IconButtonComponent } from '../../atoms/icon-button/icon-button.component';
 
 @Component({
   selector: 'app-password-input',
-  imports: [InputDirective, ButtonComponent, FaIconComponent, TranslateModule],
+  imports: [InputDirective, FaIconComponent, TranslateModule, IconButtonComponent],
   templateUrl: './password-input.component.html',
   styleUrl: './password-input.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

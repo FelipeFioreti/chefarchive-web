@@ -1,5 +1,4 @@
-<fa-icon
-    [icon]="value() ? 'check' : 'times'"
-    [fixedWidth]="true"
-    size="lg"
-    [class]="value() ? 'text-success' : 'text-danger'"></fa-icon>
+<span class="bool" [class]="value() ? 'bool-yes' : 'bool-no'" [attr.title]="value() ? 'Sim' : 'Não'">
+    <fa-icon [icon]="value() ? 'check' : 'xmark'" aria-hidden="true"></fa-icon>
+    <span class="visually-hidden">{{ value() ? 'Sim' : 'Não' }}</span>
+</span>

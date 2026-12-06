@@ -1,5 +1,6 @@
 $primary: #d8782e;
 $primary-dark: #b85c28;
+$primary-darker: #9c4b20;
 $primary-soft: rgba(216, 120, 46, 0.14);
 
 $secondary: #6d5a4a;
@@ -19,6 +20,9 @@ $body-color: #2c2018;
 
 $border-color: rgba(62, 46, 39, 0.12);
 $border-color-strong: rgba(62, 46, 39, 0.2);
+
+$font-family-sans-serif: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
+$headings-font-family: 'Figtree', 'Manrope', system-ui, sans-serif;
 
 $theme-colors: (
   'primary': $primary,

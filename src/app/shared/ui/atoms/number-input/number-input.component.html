@@ -1,15 +1,17 @@
 <input
     #field
     appInput
-    type="number"
+    type="text"
+    class="number-input"
     [id]="id()"
     [attr.placeholder]="placeholder() || null"
-    [attr.min]="min()"
-    [attr.max]="max()"
-    [attr.step]="step()"
     [attr.inputmode]="inputMode()"
+    [attr.aria-describedby]="describedBy()"
+    [attr.aria-required]="ariaRequired() ? 'true' : null"
+    [attr.aria-label]="ariaLabel() || null"
+    autocomplete="off"
     [readOnly]="readonly()"
     [disabled]="disabled()"
     [invalid]="isInvalid()"
     (input)="handleInput($event)"
-    (blur)="onTouched()"/>
+    (blur)="handleBlur()"/>

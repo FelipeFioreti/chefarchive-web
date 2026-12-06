@@ -1,57 +1,44 @@
 @if (log; as entry) {
     <div class="change-log-modal">
-        <div class="modal-header border-0 pb-2">
-            <div class="d-grid gap-2">
-                <span class="header-text">{{ 'changeLog.details' | translate }}</span>
-                <h2 class="modal-title">{{ entry.description }}</h2>
-                <div class="change-log-modal-meta">
-                    <span class="badge {{ changeBadgeClass[entry.change] }}">
+        <div class="change-log-modal__head">
+            <div class="d-flex flex-column gap-1 min-w-0">
+                <h2 class="t-h2" id="change-log-modal-title">Detalhes da alteração</h2>
+                <div class="change-log-modal__meta">
+                    <span class="chip chip-sm {{ changeChipClass[entry.change] }}">
                         {{ 'changeLog.change.' + entry.change | translate }}
                     </span>
-                    <time [attr.datetime]="entry.createdAt">
-                        {{ entry.createdAt | date:'dd/MM/yyyy HH:mm:ss' }}
-                    </time>
+                    <time class="num" [attr.datetime]="entry.createdAt">{{ entry.createdAt | date: 'dd/MM/yyyy, HH:mm:ss' }}</time>
                 </div>
+                @if (entry.description) {
+                    <p class="t-sm soft">{{ entry.description }}</p>
+                }
             </div>
 
-            <button type="button" class="btn-close" aria-label="Close" (click)="close()"></button>
+            <button appIconButton type="button" icon="xmark" label="Fechar" (click)="close()"></button>
         </div>
 
-        <div class="modal-body pt-0">
-            @if (diffs.length) {
-                <div class="table-responsive">
-                    <table class="table table-sm align-middle change-log-table">
-                        <thead>
-                            <tr>
-                                <th scope="col">{{ 'changeLog.field' | translate }}</th>
-                                <th scope="col">{{ 'changeLog.before' | translate }}</th>
-                                <th scope="col">{{ 'changeLog.after' | translate }}</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @for (diff of diffs; track diff.field) {
-                                <tr>
-                                    <th scope="row" class="change-log-field">{{ diff.field }}</th>
-                                    <td>
-                                        <app-change-log-value [value]="diff.before" variant="before"></app-change-log-value>
-                                    </td>
-                                    <td>
-                                        <app-change-log-value [value]="diff.after" variant="after"></app-change-log-value>
-                                    </td>
-                                </tr>
-                            }
-                        </tbody>
-                    </table>
-                </div>
-            } @else {
-                <p class="change-log-message mb-0">{{ 'changeLog.noFieldChanges' | translate }}</p>
+        <div class="change-log-modal__body">
+            @for (diff of diffs; track diff.field) {
+                <section class="diff">
+                    <h3 class="diff__field">{{ diff.field }}</h3>
+                    <div class="diff__grid">
+                        <div class="diff__box diff__box--before">
+                            <span class="t-over">{{ 'changeLog.before' | translate }}</span>
+                            <app-change-log-value [value]="diff.before" variant="before"></app-change-log-value>
+                        </div>
+                        <div class="diff__box diff__box--after">
+                            <span class="t-over">{{ 'changeLog.after' | translate }}</span>
+                            <app-change-log-value [value]="diff.after" variant="after"></app-change-log-value>
+                        </div>
+                    </div>
+                </section>
+            } @empty {
+                <p class="soft mb-0">{{ 'changeLog.noFieldChanges' | translate }}</p>
             }
         </div>
 
-        <div class="modal-footer border-0 pt-2">
-            <button type="button" class="btn btn-outline-secondary" (click)="close()">
-                {{ 'entity.action.close' | translate }}
-            </button>
+        <div class="change-log-modal__foot">
+            <button appButton type="button" variant="secondary" ngbAutofocus icon="xmark" [label]="'entity.action.close' | translate" (click)="close()"></button>
         </div>
     </div>
 }

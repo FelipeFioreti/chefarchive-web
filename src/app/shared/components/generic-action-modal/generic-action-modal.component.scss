@@ -2,42 +2,74 @@
   display: block;
 }
 
-.generic-modal {
-  padding: 0.5rem;
-  background: #fff;
-  border-radius: var(--radius-lg);
+.action-modal {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 28px;
+
+  @media (max-width: 575.98px) {
+    padding: 24px 20px;
+    min-height: 100%;
+  }
 }
 
-.modal-title {
-  font-size: clamp(1.55rem, 2vw, 1.85rem);
+.action-modal__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+
+  .btn-icon {
+    margin: -6px -10px 0 0;
+  }
 }
 
-.generic-modal-message {
+.action-modal__icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  font-size: 1.2rem;
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+
+.action-modal__icon--danger {
+  background: var(--danger-soft);
+  color: var(--danger-ink);
+}
+
+.action-modal__copy {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.action-modal__message {
   color: var(--text-soft);
-  line-height: 1.75;
-  font-size: 1rem;
+  font-size: 0.9375rem;
+  line-height: 1.5rem;
+
+  strong {
+    color: var(--text);
+    font-weight: 700;
+  }
 }
 
-.modal-header,
-.modal-body,
-.modal-footer {
-  padding-left: 1.25rem;
-  padding-right: 1.25rem;
-}
+.action-modal__foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 4px;
 
-.modal-footer {
-  gap: 0.75rem;
-}
+  @media (max-width: 575.98px) {
+    margin-top: auto;
+    flex-direction: column-reverse;
 
-.btn-close {
-  margin: 0;
-  padding: 0.75rem;
-  border-radius: 999px;
-  background-color: rgba(255, 250, 243, 0.92);
-  box-shadow: none;
-  opacity: 1;
-}
-
-.btn-close:focus {
-  box-shadow: 0 0 0 4px rgba(216, 120, 46, 0.12);
+    .btn {
+      width: 100%;
+    }
+  }
 }

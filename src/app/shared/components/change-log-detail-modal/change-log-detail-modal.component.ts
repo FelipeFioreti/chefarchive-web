@@ -7,11 +7,13 @@ import {ChangeLogChange} from '../../../core/enums/change-log-change';
 import {IChangeLog} from '../../../core/models/change-log.model';
 import {ChangeLogDiff, diffChangeLogSnapshots} from '../../utils/change-log-diff';
 import {ChangeLogValueComponent} from '../change-log-value/change-log-value.component';
+import {ButtonComponent} from '../../ui/atoms/button/button.component';
+import {IconButtonComponent} from '../../ui/atoms/icon-button/icon-button.component';
 
 @Component({
     selector: 'app-change-log-detail-modal',
     standalone: true,
-    imports: [CommonModule, TranslateModule, ChangeLogValueComponent],
+    imports: [CommonModule, TranslateModule, ChangeLogValueComponent, ButtonComponent, IconButtonComponent],
     templateUrl: './change-log-detail-modal.component.html',
     styleUrls: ['./change-log-detail-modal.component.scss'],
     changeDetection: ChangeDetectionStrategy.OnPush
@@ -19,10 +21,10 @@ import {ChangeLogValueComponent} from '../change-log-value/change-log-value.comp
 export class ChangeLogDetailModalComponent {
     readonly activeModal = inject(NgbActiveModal);
 
-    readonly changeBadgeClass: Record<ChangeLogChange, string> = {
-        [ChangeLogChange.CREATE]: 'text-bg-success',
-        [ChangeLogChange.UPDATE]: 'text-bg-primary',
-        [ChangeLogChange.DELETE]: 'text-bg-danger'
+    readonly changeChipClass: Record<ChangeLogChange, string> = {
+        [ChangeLogChange.CREATE]: 'chip-success',
+        [ChangeLogChange.UPDATE]: 'chip-info',
+        [ChangeLogChange.DELETE]: 'chip-danger'
     };
 
     log: IChangeLog | null = null;

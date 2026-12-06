@@ -1,13 +1,21 @@
-<input
-    appInput
-    [id]="id()"
-    [type]="type()"
-    [value]="value()"
-    [attr.placeholder]="placeholder() || null"
-    [attr.autocomplete]="autocomplete() || null"
-    [attr.maxlength]="maxlength()"
-    [readOnly]="readonly()"
-    [disabled]="disabled()"
-    [invalid]="isInvalid()"
-    (input)="handleInput($event)"
-    (blur)="onTouched()"/>
+<div [class.input-icon-wrap]="!!icon()">
+    @if (icon(); as iconName) {
+        <fa-icon class="input-icon" [icon]="iconName" aria-hidden="true"></fa-icon>
+    }
+    <input
+        appInput
+        [id]="id()"
+        [type]="type()"
+        [value]="value()"
+        [attr.placeholder]="placeholder() || null"
+        [attr.autocomplete]="autocomplete() || null"
+        [attr.maxlength]="maxlength()"
+        [attr.aria-describedby]="describedBy()"
+        [attr.aria-required]="ariaRequired() ? 'true' : null"
+        [attr.aria-label]="ariaLabel() || null"
+        [readOnly]="readonly()"
+        [disabled]="disabled()"
+        [invalid]="isInvalid()"
+        (input)="handleInput($event)"
+        (blur)="onTouched()"/>
+</div>
