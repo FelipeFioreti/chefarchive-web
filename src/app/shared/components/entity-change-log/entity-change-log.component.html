@@ -31,6 +31,7 @@
                                 <thead>
                                 <tr>
                                     <th scope="col">Data e hora</th>
+                                    <th scope="col">{{ 'changeLog.user' | translate }}</th>
                                     <th scope="col">{{ 'changeLog.description' | translate }}</th>
                                     <th scope="col" class="actions-cell"><span class="visually-hidden">{{ 'changeLog.actions' | translate }}</span></th>
                                 </tr>
@@ -40,6 +41,13 @@
                                         <tr>
                                             <td class="change-log-date">
                                                 <time [attr.datetime]="log.createdAt">{{ log.createdAt | date: 'dd/MM/yyyy, HH:mm' }}</time>
+                                            </td>
+                                            <td>
+                                                @if (log.user) {
+                                                    {{ log.user.name }}
+                                                } @else {
+                                                    <span class="soft">{{ 'changeLog.noUser' | translate }}</span>
+                                                }
                                             </td>
                                             <td class="change-log-description">{{ log.description }}</td>
                                             <td class="actions-cell">

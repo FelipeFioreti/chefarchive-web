@@ -232,6 +232,8 @@
     "noFieldChanges": "Nenhum campo alterado.",
     "type": "Tipo",
     "description": "Descrição",
+    "user": "Alterado por",
+    "noUser": "Não identificado",
     "date": "Data",
     "actions": "Ações",
     "field": "Campo",

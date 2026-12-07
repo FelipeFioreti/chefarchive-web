@@ -17,3 +17,8 @@ export class User extends BaseEntity implements IUser {
         super(Id, Uuid, CreatedAt, UpdatedAt, DeletedAt);
     }
 }
+
+export interface IUserSummary {
+    id: number;
+    name: string;
+}
