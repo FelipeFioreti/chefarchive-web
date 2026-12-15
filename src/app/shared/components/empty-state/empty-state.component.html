@@ -1,16 +1,27 @@
-<section class="card border-0 shadow-sm stagger-in">
-  <div class="card-body d-grid gap-3">
-    <div class="empty-state__mark">AR</div>
-    <h2>{{ title() }}</h2>
-    <p class="mb-0 text-body-secondary">{{ description() }}</p>
+<section class="empty-state" [class.empty-state--search]="variant() === 'search'">
+    @if (variant() === 'search' || icon()) {
+        <span class="empty-state__tile" aria-hidden="true">
+            <fa-icon [icon]="icon() ?? 'magnifying-glass'"></fa-icon>
+        </span>
+    } @else {
+        <svg class="empty-state__art" viewBox="0 0 120 96" aria-hidden="true">
+            <rect x="6" y="10" width="108" height="80" rx="22" class="art-bg"/>
+            <path d="M34 46h52v14a16 16 0 0 1-16 16H50a16 16 0 0 1-16-16z" class="art-line"/>
+            <path d="M28 46h64M86 52h8M26 52h8" class="art-line"/>
+            <path d="M48 34c0-4 4-4 4-8M60 34c0-4 4-4 4-8M72 34c0-4 4-4 4-8" class="art-line art-steam"/>
+        </svg>
+    }
+
+    <h2 class="t-h2 empty-state__title">{{ title() }}</h2>
+    <p class="empty-state__text">{{ description() }}</p>
 
     @if (actionLabel()) {
-      <div>
-        <button type="button" class="btn btn-primary" (click)="triggerAction()">
-          {{ actionLabel() }}
-        </button>
-      </div>
+        <button
+                appButton
+                type="button"
+                [variant]="variant() === 'search' ? 'secondary' : 'primary'"
+                [icon]="actionIcon()"
+                [label]="actionLabel()"
+                (click)="triggerAction()"></button>
     }
-  </div>
 </section>
-

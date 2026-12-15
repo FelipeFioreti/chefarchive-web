@@ -1,57 +1,35 @@
 @if (category(); as currentCategory) {
-    <div class="entity-page">
-        <app-page-header
-                [headerText]="'global.menu.categories' | translate"
-                [title]="(currentCategory.id ? 'category.home.editLabel' : 'category.home.createLabel') | translate">
-            <button
-                    type="button"
-                    ngProjectAs="[page-actions]"
-                    class="btn btn-outline-secondary d-inline-flex align-items-center gap-2 px-3"
-                    (click)="cancel()">
-                <fa-icon icon="ban"></fa-icon>
-                <span>{{ 'entity.action.cancel' | translate }}</span>
-            </button>
+    <app-page-header
+            [title]="currentCategory.id ? 'Editar categoria' : 'Nova categoria'"
+            [breadcrumbs]="currentCategory.id
+                ? [{label: 'Administração'}, {label: 'Categorias', link: '/app/categories'}, {label: currentCategory.name || 'Categoria', link: ['/app/categories', currentCategory.id, 'view']}, {label: 'Editar'}]
+                : [{label: 'Administração'}, {label: 'Categorias', link: '/app/categories'}, {label: 'Nova categoria'}]">
+        <button appButton page-actions type="button" variant="secondary" icon="xmark" [label]="'entity.action.cancel' | translate" [disabled]="isSaving()" (click)="cancel()"></button>
+        <button appButton page-actions type="submit" form="category-form" icon="check" label="Salvar" loadingText="Salvando…" [loading]="isSaving()"></button>
+    </app-page-header>
 
-            <button
-                    type="submit"
-                    form="category-form"
-                    ngProjectAs="[page-actions]"
-                    class="btn btn-primary d-inline-flex align-items-center gap-2 px-3"
-                    [disabled]="editForm.invalid || isSaving()">
-                <fa-icon icon="save"></fa-icon>
-                <span>{{ 'entity.action.save' | translate }}</span>
-            </button>
-        </app-page-header>
+    <div class="page-body">
+        <form id="category-form" class="ca-card short-form" novalidate (ngSubmit)="save()" [formGroup]="editForm"
+              aria-labelledby="category-form-title">
+            <div class="section-heading">
+                <span class="section-index" aria-hidden="true"><fa-icon icon="tags"></fa-icon></span>
+                <h2 id="category-form-title" class="t-h2">Dados da categoria</h2>
+            </div>
 
-        <section class="entity-card">
-            <form
-                    id="category-form"
-                    name="editForm"
-                    role="form"
-                    class="entity-form"
-                    novalidate
-                    (ngSubmit)="save()"
-                    [formGroup]="editForm">
-
-                <div class="row g-4">
-                    <app-form-field class="col-lg-12" [label]="'global.field.name' | translate">
-                        <app-text-input formControlName="name" [maxlength]="255"/>
-
-                        <ng-container fieldErrors>
-                            @if (editForm.get('name')?.errors?.['minlength']) {
-                                <small>{{ 'entity.validation.minlength' | translate: {min: 1} }}</small>
-                            }
-                            @if (editForm.get('name')?.errors?.['maxlength']) {
-                                <small>{{ 'entity.validation.maxlength' | translate: {max: 255} }}</small>
-                            }
-                        </ng-container>
-                    </app-form-field>
-                </div>
-            </form>
-        </section>
+            <app-form-field [label]="'global.field.name' | translate" hint="Use um nome curto, como “Sobremesas” ou “Massas”.">
+                <app-text-input formControlName="name" [maxlength]="255" placeholder="Ex.: Sobremesas"/>
+                <ng-container fieldErrors>
+                    @if (editForm.get('name')?.errors?.['maxlength']) {
+                        <small>{{ 'entity.validation.maxlength' | translate: {max: 255} }}</small>
+                    }
+                </ng-container>
+            </app-form-field>
+        </form>
 
         @if (currentCategory.id && authService.isAdmin()) {
-            <app-entity-audit-accordion [entity]="currentCategory"></app-entity-audit-accordion>
+            <section class="ca-card audit-panel" aria-label="Auditoria">
+                <app-entity-audit-accordion [entity]="currentCategory"></app-entity-audit-accordion>
+            </section>
         }
     </div>
 }

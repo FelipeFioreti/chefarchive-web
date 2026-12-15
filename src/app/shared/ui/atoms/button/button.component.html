@@ -1,12 +1,20 @@
 @if (loading()) {
   <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
-  <span class="visually-hidden">{{ 'global.loading' | translate }}</span>
-}
-
-@if (showLoadingText()) {
-  <span>{{ loadingText() }}</span>
+  @if (showLoadingText()) {
+    <span class="btn-label">{{ loadingText() }}</span>
+  } @else {
+    <span class="visually-hidden">{{ 'global.loading' | translate }}</span>
+  }
 }
 
 <span class="app-button-content" [class.d-none]="showLoadingText()">
+  @if (icon(); as iconName) {
+    @if (!loading()) {
+      <fa-icon [icon]="iconName" aria-hidden="true"></fa-icon>
+    }
+  }
+  @if (label()) {
+    <span class="btn-label">{{ label() }}</span>
+  }
   <ng-content />
 </span>

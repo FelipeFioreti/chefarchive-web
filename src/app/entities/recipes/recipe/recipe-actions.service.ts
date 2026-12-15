@@ -1,42 +1,37 @@
-import {DestroyRef, inject, Injectable} from '@angular/core';
+import {inject, Injectable} from '@angular/core';
 import {Router} from '@angular/router';
-import {RecipeService} from "../../../core/services/recipe-service";
-import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
-import {IRecipe} from "../../../core/models/recipe.model";
-import {NgbModal} from "@ng-bootstrap/ng-bootstrap";
-import {TranslateService} from "@ngx-translate/core";
-import {
-    GenericActionModalComponent
-} from "../../../shared/components/generic-action-modal/generic-action-modal.component";
+import {NgbModal} from '@ng-bootstrap/ng-bootstrap';
+
+import {RecipeService} from '../../../core/services/recipe-service';
+import {IRecipe} from '../../../core/models/recipe.model';
+import {NotificationService} from '../../../core/services/notification.service';
+import {RecipeCatalogService} from '../../../core/services/recipe-catalog.service';
+import {GenericActionModalComponent} from '../../../shared/components/generic-action-modal/generic-action-modal.component';
 
 @Injectable({providedIn: 'root'})
 export class RecipeActionsService {
-    private static readonly FILTER_KEY = 'rec-recipes';
-
-    private readonly destroyRef = inject(DestroyRef);
     private readonly recipeService = inject(RecipeService);
+    private readonly catalog = inject(RecipeCatalogService);
+    private readonly notificationService = inject(NotificationService);
     private readonly router = inject(Router);
     private readonly modalService = inject(NgbModal);
-    private readonly translateService = inject(TranslateService);
 
-    delete(recipe: IRecipe, successCallback?: Function): void {
-        const modalRef = this.modalService.open(GenericActionModalComponent, {
-            backdrop: 'static',
-            windowClass: 'app-top-modal'
+    delete(recipe: IRecipe, successCallback?: () => void): void {
+        const modalRef = GenericActionModalComponent.open(this.modalService, {
+            title: 'Excluir receita?',
+            message: 'A receita',
+            itemName: recipe.name || 'sem nome',
+            hint: 'será removida do seu arquivo. Esta ação não pode ser desfeita.',
+            actionLabel: 'Excluir receita',
+            loadingLabel: 'Excluindo…',
+            action: () => this.recipeService.delete(recipe.id!)
         });
 
-        modalRef.componentInstance.title = this.translateService.instant('entity.delete.title');
-        modalRef.componentInstance.message =
-            this.translateService.instant('entity.delete.questionWithName', {
-                name: recipe.name || this.translateService.instant('recipe.detail.title')
-            });
-        modalRef.componentInstance.actionLabel = this.translateService.instant('entity.action.delete');
-
-        modalRef.componentInstance.confirmed.subscribe(() => {
-            this.recipeService
-                .delete(recipe.id!)
-                .pipe(takeUntilDestroyed(this.destroyRef))
-                .subscribe((result) => successCallback && successCallback(result));
+        modalRef.closed.subscribe(() => {
+            this.catalog.removeLocally(recipe.id!);
+            this.catalog.invalidate();
+            this.notificationService.success('Receita excluída', `“${recipe.name}” saiu do seu arquivo.`);
+            successCallback?.();
         });
     }
 

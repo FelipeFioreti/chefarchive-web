@@ -5,16 +5,20 @@ export const createRequestOption = (req?: any): HttpParams => {
 
     if (req) {
         Object.keys(req).forEach(key => {
-            if (key !== 'sort') {
-                options = options.set(key, req[key]);
+            const value = req[key];
+
+            if (value === null || value === undefined || value === '') {
+                return;
+            }
+
+            if (Array.isArray(value)) {
+                value.forEach((item) => {
+                    options = options.append(key, item);
+                });
+            } else {
+                options = options.set(key, value);
             }
         })
-
-        if (req.sort) {
-            req.sort.forEach((val: string) => {
-                options = options.append('sort', val);
-            })
-        }
     }
 
     return options;

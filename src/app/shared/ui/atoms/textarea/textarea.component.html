@@ -5,6 +5,10 @@
     [value]="value()"
     [attr.placeholder]="placeholder() || null"
     [attr.maxlength]="maxlength()"
+    [attr.aria-describedby]="describedBy()"
+    [attr.aria-required]="ariaRequired() ? 'true' : null"
+    [attr.aria-label]="ariaLabel() || null"
+    [style.min-height.px]="minHeight()"
     [readOnly]="readonly()"
     [disabled]="disabled()"
     [invalid]="isInvalid()"
@@ -12,5 +16,5 @@
     (blur)="onTouched()"></textarea>
 
 @if (showCount() && maxlength()) {
-    <div class="form-text text-end">{{ value().length }}/{{ maxlength() }}</div>
+    <div class="form-text text-end num mt-1" aria-live="polite">{{ value().length }}/{{ maxlength() }}</div>
 }

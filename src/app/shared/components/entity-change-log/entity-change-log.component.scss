@@ -1,0 +1,46 @@
+:host {
+  display: block;
+}
+
+.change-log-body {
+  padding: 0 12px 12px;
+}
+
+.change-log-frame {
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface-strong);
+  overflow: hidden;
+
+  .tbl td,
+  .tbl th {
+    white-space: nowrap;
+  }
+}
+
+.change-log-frame .tbl th {
+  color: var(--text);
+}
+
+.change-log-date {
+  font-variant-numeric: tabular-nums;
+}
+
+.change-log-description {
+  font-weight: 600;
+  white-space: normal !important;
+  min-width: 14rem;
+}
+
+.change-log-message {
+  margin: 0;
+  padding: 4px 8px 12px 38px;
+  color: var(--text-soft);
+  font-size: 0.875rem;
+}
+
+.change-log-skeleton {
+  display: grid;
+  gap: 10px;
+  padding: 8px;
+}

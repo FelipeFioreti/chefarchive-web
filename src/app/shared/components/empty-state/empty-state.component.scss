@@ -1,11 +1,61 @@
-.empty-state__mark {
-  width: 3.5rem;
-  height: 3.5rem;
-  border-radius: 22px;
-  display: grid;
-  place-items: center;
-  background: rgba(216, 120, 46, 0.12);
-  color: var(--accent-deep);
-  font-weight: 800;
+:host {
+  display: block;
 }
 
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 36px 24px;
+  text-align: center;
+  border: 1.5px dashed var(--border-strong);
+  border-radius: var(--radius-xl);
+  background: color-mix(in srgb, var(--surface) 60%, transparent);
+}
+
+.empty-state__art {
+  width: 120px;
+  height: 96px;
+
+  .art-bg {
+    fill: var(--accent-soft);
+  }
+
+  .art-line {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .art-steam {
+    stroke-width: 2;
+    opacity: 0.8;
+  }
+}
+
+.empty-state__tile {
+  width: 64px;
+  height: 64px;
+  border-radius: 18px;
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  display: grid;
+  place-items: center;
+  font-size: 1.5rem;
+}
+
+.empty-state__title {
+  font-size: 1.25rem;
+  margin-top: 4px;
+}
+
+.empty-state__text {
+  max-width: 260px;
+  font-size: 0.875rem;
+  line-height: 1.375rem;
+  color: var(--text-soft);
+  margin-bottom: 6px;
+}

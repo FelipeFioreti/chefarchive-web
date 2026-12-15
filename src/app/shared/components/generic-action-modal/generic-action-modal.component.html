@@ -1,35 +1,42 @@
-<div class="generic-modal">
-    <div class="modal-header border-0 pb-2">
-        <div class="d-grid gap-2">
-            <span class="header-text">Confirmacao</span>
-            <h2 class="modal-title">{{ title }}</h2>
+<div class="action-modal">
+    <div class="action-modal__head">
+        <span class="action-modal__icon" [class.action-modal__icon--danger]="tone === 'danger'" aria-hidden="true">
+            <fa-icon [icon]="icon"></fa-icon>
+        </span>
+        <button appIconButton type="button" icon="xmark" label="Fechar" [disabled]="busy()" (click)="cancel()"></button>
+    </div>
+
+    <div class="action-modal__copy">
+        <h2 class="t-h2" id="action-modal-title">{{ title }}</h2>
+        <p class="action-modal__message" id="action-modal-message">
+            {{ message }}
+            @if (itemName) {
+                <strong>“{{ itemName }}”</strong>
+            }
+            @if (hint) {
+                {{ hint }}
+            }
+        </p>
+    </div>
+
+    @if (errorMessage()) {
+        <div class="alert alert-danger" role="alert">
+            <fa-icon class="alert-icon" icon="circle-exclamation"></fa-icon>
+            <div class="alert-body">{{ errorMessage() }}</div>
         </div>
+    }
+
+    <div class="action-modal__foot">
+        <button appButton type="button" variant="secondary" ngbAutofocus [icon]="cancelIcon" [label]="cancelLabel" [disabled]="busy()" (click)="cancel()"></button>
 
         <button
+                appButton
                 type="button"
-                class="btn-close"
-                aria-label="Close"
-                (click)="cancel()">
-        </button>
-    </div>
-
-    <div class="modal-body pt-0">
-        <p class="generic-modal-message mb-0">{{ message }}</p>
-    </div>
-
-    <div class="modal-footer border-0 pt-2">
-        <button
-                type="button"
-                class="btn btn-outline-secondary"
-                (click)="cancel()">
-            {{ cancelLabel }}
-        </button>
-
-        <button
-                type="button"
-                class="btn btn-primary"
-                (click)="confirm()">
-            {{ actionLabel }}
-        </button>
+                [variant]="tone === 'danger' ? 'danger' : 'primary'"
+                [icon]="actionIcon"
+                [label]="actionLabel"
+                [loading]="busy()"
+                [loadingText]="loadingLabel || actionLabel"
+                (click)="confirm()"></button>
     </div>
 </div>

@@ -1,12 +1,14 @@
 import { booleanAttribute, ChangeDetectionStrategy, Component, computed, ElementRef, inject, input } from '@angular/core';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { IconProp } from '@fortawesome/fontawesome-svg-core';
 import { TranslateModule } from '@ngx-translate/core';
 
-export type ButtonVariant = 'primary' | 'outline-primary' | 'outline-secondary' | 'outline-danger' | 'link';
+export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'danger-ghost' | 'dashed' | 'outline-primary' | 'outline-secondary' | 'outline-danger' | 'link';
 export type ButtonSize = 'sm' | 'md' | 'lg';
 
 @Component({
   selector: 'button[appButton], a[appButton]',
-  imports: [TranslateModule],
+  imports: [TranslateModule, FaIconComponent],
   templateUrl: './button.component.html',
   styleUrl: './button.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -24,6 +26,8 @@ export type ButtonSize = 'sm' | 'md' | 'lg';
   }
 })
 export class ButtonComponent {
+  readonly label = input('');
+  readonly icon = input<IconProp | null>(null);
   readonly variant = input<ButtonVariant>('primary');
   readonly size = input<ButtonSize>('md');
   readonly block = input(false, { transform: booleanAttribute });

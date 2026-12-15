@@ -1,7 +1,49 @@
-<div class="d-grid gap-4">
-    <app-page-header
-            headerText="Inicio"
-            title="Home"
-            description="Acesse as principais telas do sistema.">
-    </app-page-header>
+<app-page-header [title]="greeting()" [breadcrumbs]="[{label: 'Início'}]"></app-page-header>
+
+<div class="page-body home-body">
+    <section class="grid-stats" aria-label="Resumo">
+        <app-stat-card
+                label="Total de receitas"
+                icon="book-open"
+                [loading]="loading()"
+                [value]="recipes().length"
+                [badge]="createdThisMonth() ? '+' + createdThisMonth() : ''"
+                [helper]="createdThisMonth() ? 'neste mês' : 'nenhuma nova neste mês'"></app-stat-card>
+        <app-stat-card
+                label="Categorias"
+                icon="tags"
+                [loading]="loading()"
+                [value]="categoryCount()"
+                [helper]="biggestCategory()"></app-stat-card>
+        <app-stat-card
+                label="Criadas no mês"
+                icon="calendar-plus"
+                [loading]="loading()"
+                [value]="createdThisMonth()"
+                [helper]="monthLabel()"></app-stat-card>
+    </section>
+
+    @if (!loading() && recipes().length === 0) {
+        <app-empty-state
+                title="Seu arquivo ainda está vazio"
+                description="Cadastre a primeira receita e ela aparece aqui, junto com o resumo do seu caderno."
+                actionLabel="Cadastrar primeira receita"
+                actionIcon="plus"
+                (actionTriggered)="newRecipe()"></app-empty-state>
+    } @else {
+        <section class="home-recent" aria-labelledby="recent-title" [attr.aria-busy]="loading() ? 'true' : null">
+            <h2 id="recent-title" class="t-h2">Receitas recentes</h2>
+            <div class="grid-cards">
+                @if (loading()) {
+                    @for (item of placeholders; track item) {
+                        <app-recipe-card loading></app-recipe-card>
+                    }
+                } @else {
+                    @for (recipe of recent(); track recipe.id) {
+                        <app-recipe-card [recipe]="recipe"></app-recipe-card>
+                    }
+                }
+            </div>
+        </section>
+    }
 </div>

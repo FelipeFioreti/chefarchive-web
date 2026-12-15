@@ -14,6 +14,8 @@ export abstract class BaseControl<T> implements ControlValueAccessor, AfterConte
   readonly id = computed(() => this.inputId() || this.generatedId);
 
   protected readonly disabled = signal(false);
+  readonly describedBy = signal<string | null>(null);
+  readonly ariaRequired = signal(false);
   private readonly controlInvalid = signal(false);
   protected readonly isInvalid = computed(() => this.invalid() ?? this.controlInvalid());
 

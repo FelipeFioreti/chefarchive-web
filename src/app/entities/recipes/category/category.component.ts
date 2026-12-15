@@ -1,116 +1,84 @@
-import {Component, computed, DestroyRef, HostListener, inject, OnInit, signal} from '@angular/core';
-import {HttpHeaders, HttpResponse} from '@angular/common/http';
-import {ActivatedRoute, Router, RouterModule} from '@angular/router';
+import {ChangeDetectionStrategy, Component, DestroyRef, inject, OnInit, signal} from '@angular/core';
+import {DatePipe} from '@angular/common';
+import {RouterLink} from '@angular/router';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
-import {CommonModule} from '@angular/common';
 import {FontAwesomeModule} from '@fortawesome/angular-fontawesome';
-import {TranslateModule} from '@ngx-translate/core';
-import {NgbPaginationModule} from '@ng-bootstrap/ng-bootstrap';
+import {catchError, finalize, map, of} from 'rxjs';
 
-import {ITEMS_PER_PAGE} from '../../../core/constants/pagination.constants';
 import {ICategory} from '../../../core/models/category.model';
-import {CategoryActionsService} from './category-actions.service';
 import {CategoriesService} from '../../../core/services/categories.service';
+import {ViewportService} from '../../../core/services/viewport.service';
+import {CategoryActionsService} from './category-actions.service';
 import {PageHeaderComponent} from '../../../shared/components/page-header/page-header.component';
+import {ButtonComponent} from '../../../shared/ui/atoms/button/button.component';
+import {RowActionsComponent} from '../../../shared/components/row-actions/row-actions.component';
+import {ListPagerComponent} from '../../../shared/components/list-pager/list-pager.component';
+import {EmptyStateComponent} from '../../../shared/components/empty-state/empty-state.component';
+import {createLocalList} from '../../../shared/utils/local-list';
+
+const LIST_MAX_SIZE = 1000;
 
 @Component({
     selector: 'app-rec-category',
     templateUrl: './category.component.html',
     standalone: true,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [
-        CommonModule,
-        RouterModule,
+        DatePipe,
+        RouterLink,
         FontAwesomeModule,
-        TranslateModule,
-        NgbPaginationModule,
         PageHeaderComponent,
+        ButtonComponent,
+        RowActionsComponent,
+        ListPagerComponent,
+        EmptyStateComponent
     ],
 })
 export class CategoryComponent implements OnInit {
-    categories = signal<ICategory[]>([]);
-    totalItems = signal(0);
-    itemsPerPage = ITEMS_PER_PAGE;
-    page = signal(1);
-    isMobile = signal(false);
-    paginationMaxSize = computed(() => (this.isMobile() ? 3 : 5));
-
     private readonly destroyRef = inject(DestroyRef);
-    private readonly activatedRoute = inject(ActivatedRoute);
-    private readonly router = inject(Router);
     private readonly categoriesService = inject(CategoriesService);
-    public readonly categoryActionsService = inject(CategoryActionsService);
+    readonly categoryActionsService = inject(CategoryActionsService);
+    readonly viewport = inject(ViewportService);
+
+    readonly categories = signal<ICategory[]>([]);
+    readonly loading = signal(true);
+    readonly skeletonRows = [1, 2, 3, 4, 5];
+    readonly openMenuId = signal<number | null>(null);
+    readonly list = createLocalList(this.categories, category => [category.name]);
 
     ngOnInit(): void {
-        this.updateViewportState();
-
-        this.activatedRoute.queryParamMap
-            .pipe(takeUntilDestroyed(this.destroyRef))
-            .subscribe((params) => {
-                const page = Number(params.get('page') ?? 1);
-                this.page.set(page > 0 ? page : 1);
-                this.loadAll();
-            });
+        this.loadAll();
     }
 
-    @HostListener('window:resize')
-    onWindowResize(): void {
-        this.updateViewportState();
+    setQuery(value: string): void {
+        this.list.query.set(value);
+        this.list.page.set(1);
     }
 
-    goToView(category: ICategory): void {
-        this.categoryActionsService.goToView(category);
-    }
-
-    goToEdit(category: ICategory): void {
-        this.categoryActionsService.goToEdit(category);
+    setPageSize(size: number): void {
+        this.list.pageSize.set(size);
+        this.list.page.set(1);
     }
 
     delete(category: ICategory): void {
         this.categoryActionsService.delete(category, () => this.loadAll());
     }
 
-    navigateToPage(page: number): void {
-        const nextPage = Math.max(1, page);
-
-        if (nextPage === this.page()) {
-            return;
-        }
-
-        this.router.navigate([], {
-            relativeTo: this.activatedRoute,
-            queryParams: {
-                page: nextPage === 1 ? null : nextPage,
-            },
-            queryParamsHandling: 'merge',
-        });
-    }
-
-    itemRangeStart(): number {
-        return this.totalItems() === 0 ? 0 : (this.page() - 1) * this.itemsPerPage + 1;
-    }
-
-    itemRangeEnd(): number {
-        return Math.min(this.page() * this.itemsPerPage, this.totalItems());
+    onMenuToggle(id: number | undefined, open: boolean): void {
+        this.openMenuId.set(open && id ? id : null);
     }
 
     private loadAll(): void {
         this.categoriesService
-            .getAllPaged({
-                page: this.page() - 1,
-                size: this.itemsPerPage,
-            })
-            .pipe(takeUntilDestroyed(this.destroyRef))
-            .subscribe((response: HttpResponse<ICategory[]>) => {
-                this.onSuccess(response.body, response.headers);
-            });
-    }
-
-    private onSuccess(categories: ICategory[] | null, headers: HttpHeaders): void {
-        this.totalItems.set(Number(headers.get('X-Total-Count')) || categories?.length || 0);
-        this.categories.set(categories ?? []);
-    }
-
-    private updateViewportState(): void {
-        this.isMobile.set(typeof window !== 'undefined' && window.innerWidth <= 767);
+            .getAllPaged({page: 0, size: LIST_MAX_SIZE})
+            .pipe(
+                map(response => response.body ?? []),
+                catchError(() => of([] as ICategory[])),
+                finalize(() => this.loading.set(false)),
+                takeUntilDestroyed(this.destroyRef)
+            )
+            .subscribe(categories => this.categories.set(
+                [...categories].sort((a, b) => (a.name ?? '').localeCompare(b.name ?? '', 'pt-BR'))
+            ));
     }
 }

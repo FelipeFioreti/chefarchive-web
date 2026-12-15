@@ -1,0 +1,51 @@
+@if (view(); as v) {
+    @if (v.kind === 'record') {
+        <table class="table table-sm table-bordered mb-0 change-log-nested-table change-log-nested-table-{{ variant() }}">
+            <thead>
+                <tr>
+                    <th scope="col">{{ 'changeLog.field' | translate }}</th>
+                    <th scope="col">{{ 'changeLog.value' | translate }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                @for (entry of v.entries; track entry.key) {
+                    <tr>
+                        <th scope="row" class="change-log-nested-key">{{ entry.key }}</th>
+                        <td>
+                            <app-change-log-value [value]="entry.value"></app-change-log-value>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    } @else if (v.kind === 'recordList') {
+        <div class="table-responsive">
+            <table class="table table-sm table-bordered mb-0 change-log-nested-table change-log-nested-table-{{ variant() }}">
+                <thead>
+                    <tr>
+                        @for (column of v.columns; track column) {
+                            <th scope="col">{{ column }}</th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (row of v.rows; track $index) {
+                        <tr>
+                            @for (column of v.columns; track column) {
+                                <td>
+                                    <app-change-log-value [value]="row[column]"></app-change-log-value>
+                                </td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    } @else if (v.kind === 'primitiveList') {
+        <span class="change-log-value change-log-value-{{ variant() }}">{{ v.items.join(', ') }}</span>
+    } @else if (v.kind === 'primitive') {
+        <span class="change-log-value change-log-value-{{ variant() }}">{{ v.text }}</span>
+    } @else {
+        <span class="change-log-value change-log-value-empty">-</span>
+    }
+}

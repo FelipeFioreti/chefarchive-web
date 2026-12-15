@@ -1,45 +1,34 @@
 @if (entity(); as entityRef) {
-    <section class="entity-card audit-card">
-        <div ngbAccordion class="audit-accordion">
-            <div ngbAccordionItem [collapsed]="collapsed()">
-                <h2 ngbAccordionHeader>
-                    <button ngbAccordionButton class="audit-accordion-button">
-                        <span class="audit-accordion-icon">
-                            <fa-icon icon="circle"></fa-icon>
-                        </span>
-                        <span>{{ 'entity.panels.audit' | translate }}</span>
-                    </button>
-                </h2>
+    <div ngbAccordion class="accordion ca-accordion">
+        <div ngbAccordionItem [collapsed]="collapsed()">
+            <h3 ngbAccordionHeader class="accordion-header">
+                <button ngbAccordionButton type="button">
+                    <fa-icon class="acc-icon" icon="shield-halved" aria-hidden="true"></fa-icon>
+                    <span>{{ 'entity.panels.audit' | translate }}</span>
+                    <fa-icon class="acc-chev" icon="chevron-down" aria-hidden="true"></fa-icon>
+                </button>
+            </h3>
 
-                <div ngbAccordionCollapse>
-                    <div ngbAccordionBody>
-                        <ng-template>
-                            <div class="audit-grid mt-3">
-                                <article class="audit-grid-item">
-                                    <span class="audit-grid-label">{{ 'global.field.uuid' | translate }}</span>
-                                    <strong class="audit-grid-value audit-grid-value-mono">
-                                        {{ entityRef.uuid || 'Nao informado' }}
-                                    </strong>
-                                </article>
-
-                                <article class="audit-grid-item">
-                                    <span class="audit-grid-label">{{ 'global.field.createdDate' | translate }}</span>
-                                    <strong class="audit-grid-value">
-                                        {{ entityRef.createdAt ? (entityRef.createdAt | date:'dd/MM/yyyy HH:mm') : 'Nao informado' }}
-                                    </strong>
-                                </article>
-
-                                <article class="audit-grid-item">
-                                    <span class="audit-grid-label">{{ 'global.field.lastModifiedDate' | translate }}</span>
-                                    <strong class="audit-grid-value">
-                                        {{ entityRef.updatedAt ? (entityRef.updatedAt | date:'dd/MM/yyyy HH:mm') : 'Nao informado' }}
-                                    </strong>
-                                </article>
+            <div ngbAccordionCollapse>
+                <div ngbAccordionBody class="audit-body">
+                    <ng-template>
+                        <dl class="kv-grid">
+                            <div>
+                                <dt>{{ 'global.field.createdDate' | translate }}</dt>
+                                <dd>{{ entityRef.createdAt ? (entityRef.createdAt | date: 'dd/MM/yyyy, HH:mm') : 'Não informado' }}</dd>
                             </div>
-                        </ng-template>
-                    </div>
+                            <div>
+                                <dt>Última alteração</dt>
+                                <dd>{{ entityRef.updatedAt ? (entityRef.updatedAt | date: 'dd/MM/yyyy, HH:mm') : 'Não informado' }}</dd>
+                            </div>
+                            <div>
+                                <dt>Identificador</dt>
+                                <dd class="audit-uuid">{{ entityRef.uuid || 'Não informado' }}</dd>
+                            </div>
+                        </dl>
+                    </ng-template>
                 </div>
             </div>
         </div>
-    </section>
+    </div>
 }

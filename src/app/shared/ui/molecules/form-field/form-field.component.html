@@ -1,6 +1,8 @@
 @if (label()) {
   <div class="form-field-label-row">
-    <label class="form-label" [class.required]="isRequired()" [attr.for]="labelFor()">{{ label() }}</label>
+    <label class="form-label" [attr.for]="labelFor()">
+      {{ label() }}@if (isRequired()) {<span class="required-mark" aria-hidden="true">*</span>}
+    </label>
     <ng-content select="[fieldAction]" />
   </div>
 }
@@ -8,16 +10,19 @@
 <ng-content />
 
 @if (showError()) {
-  <div class="invalid-feedback d-block">
-    @if (error()) {
-      {{ error() }}
-    } @else {
-      @if (hasRequiredError()) {
-        <small>{{ 'entity.validation.required' | translate }}</small>
+  <div class="invalid-feedback d-block" [id]="messageId">
+    <fa-icon icon="circle-exclamation" aria-hidden="true"></fa-icon>
+    <span class="form-field-errors">
+      @if (error()) {
+        {{ error() }}
+      } @else {
+        @if (hasRequiredError()) {
+          <small>{{ 'entity.validation.required' | translate }}</small>
+        }
+        <ng-content select="[fieldErrors]" />
       }
-      <ng-content select="[fieldErrors]" />
-    }
+    </span>
   </div>
 } @else if (hint()) {
-  <div class="form-text">{{ hint() }}</div>
+  <div class="form-text" [id]="messageId">{{ hint() }}</div>
 }

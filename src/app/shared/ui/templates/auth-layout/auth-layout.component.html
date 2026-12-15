@@ -1,17 +1,56 @@
-<section class="card border-0 shadow-sm bg-body-tertiary mx-auto w-100 auth-card" [class.auth-card-wide]="wide()">
-  <div class="card-body d-grid gap-4 p-4 p-lg-5">
-    <div class="d-grid gap-3">
-      <span class="header-text">{{ headerText() }}</span>
-      <h2>{{ title() }}</h2>
-    </div>
+<div class="auth">
+    <section class="auth-panel" aria-hidden="true">
+        <div class="auth-brand">
+            <span class="auth-logo"><fa-icon icon="utensils"></fa-icon></span>
+            <span class="auth-brand__name">{{ 'global.title' | translate }}</span>
+        </div>
 
-    <ng-content />
+        <div class="auth-art">
+            <div class="auth-art__back"></div>
+            <div class="auth-art__card">
+                <div class="auth-art__head">
+                    <span class="auth-art__over">{{ 'auth.layout.sampleNumber' | translate }}</span>
+                    <span class="auth-art__chip">{{ 'auth.layout.sampleCategory' | translate }}</span>
+                </div>
+                <div class="auth-art__title">{{ 'auth.layout.sampleTitle' | translate }}</div>
+                <div class="auth-art__lines">
+                    <div><span class="box box--on"></span><span class="dash"></span></div>
+                    <div><span class="box box--on"></span><span class="dash"></span></div>
+                    <div><span class="box"></span><span class="dash"></span></div>
+                    <div><span class="box"></span><span class="dash"></span></div>
+                </div>
+            </div>
+            <div class="auth-art__stamp"><fa-icon icon="utensils"></fa-icon></div>
+        </div>
 
-    @if (footerLink()) {
-      <div class="d-flex flex-column flex-sm-row align-items-start align-items-sm-center justify-content-between gap-2 text-body-secondary">
-        <span>{{ footerText() }}</span>
-        <a [routerLink]="footerLink()" class="fw-bold">{{ footerLinkLabel() }}</a>
-      </div>
-    }
-  </div>
-</section>
+        <div class="auth-quote">
+            <p class="auth-quote__title">{{ 'auth.layout.quoteTitle' | translate }}</p>
+            <p class="auth-quote__text">{{ 'auth.layout.quoteText' | translate }}</p>
+        </div>
+    </section>
+
+    <section class="auth-main">
+        <div class="auth-mobile-brand">
+            <span class="auth-logo"><fa-icon icon="utensils" aria-hidden="true"></fa-icon></span>
+            <span class="auth-brand__name">{{ 'global.title' | translate }}</span>
+        </div>
+
+        <div class="auth-card" [class.auth-card--wide]="wide()">
+            <div class="auth-card__head">
+                <h1 class="t-title">{{ title() }}</h1>
+                @if (subtitle()) {
+                    <p class="t-sm soft">{{ subtitle() }}</p>
+                }
+            </div>
+
+            <ng-content/>
+
+            @if (footerLink()) {
+                <div class="auth-divider" aria-hidden="true"><span></span><span class="t-cap soft">{{ 'auth.layout.or' | translate }}</span><span></span></div>
+                <p class="t-sm soft text-center mb-0">
+                    {{ footerText() }} <a [routerLink]="footerLink()" class="fw-bold">{{ footerLinkLabel() }}</a>
+                </p>
+            }
+        </div>
+    </section>
+</div>
