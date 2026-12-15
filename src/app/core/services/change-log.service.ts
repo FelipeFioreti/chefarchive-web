@@ -1,4 +1,4 @@
-import {HttpClient} from '@angular/common/http';
+import {HttpClient, HttpResponse} from '@angular/common/http';
 import {inject, Injectable} from '@angular/core';
 import {Observable} from 'rxjs';
 
@@ -12,9 +12,10 @@ export class ChangeLogService {
     private readonly http = inject(HttpClient);
     private readonly baseUrl = `${environment.apiUrl}/changelog`;
 
-    getByEntity(entityType: EntityType, entityUuid: string): Observable<IChangeLog[]> {
+    getByEntity(entityType: EntityType, entityUuid: string, page: number, size: number): Observable<HttpResponse<IChangeLog[]>> {
         return this.http.get<IChangeLog[]>(this.baseUrl, {
-            params: createRequestOption({entityType, entityUuid})
+            params: createRequestOption({entityType, entityUuid, page, size}),
+            observe: 'response'
         });
     }
 }

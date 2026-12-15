@@ -4,8 +4,8 @@
             <button ngbAccordionButton type="button">
                 <fa-icon class="acc-icon" icon="clock-rotate-left" aria-hidden="true"></fa-icon>
                 <span>{{ 'entity.panels.changeLog' | translate }}</span>
-                @if (!state().loading && !state().error) {
-                    <span class="chip chip-neutral chip-sm">{{ state().logs.length }}</span>
+                @if (!loading() && !error()) {
+                    <span class="chip chip-neutral chip-sm">{{ total() }}</span>
                 }
                 <fa-icon class="acc-chev" icon="chevron-down" aria-hidden="true"></fa-icon>
             </button>
@@ -14,51 +14,62 @@
         <div ngbAccordionCollapse>
             <div ngbAccordionBody class="change-log-body">
                 <ng-template>
-                    @if (state().loading) {
+                    @if (loading()) {
                         <div class="change-log-skeleton" aria-busy="true">
                             @for (row of [1, 2, 3]; track row) {
                                 <span class="sk" style="height: 18px"></span>
                             }
                         </div>
-                    } @else if (state().error) {
+                    } @else if (error()) {
                         <p class="change-log-message">{{ 'changeLog.error' | translate }}</p>
-                    } @else if (state().logs.length === 0) {
+                    } @else if (logs().length === 0) {
                         <p class="change-log-message">{{ 'changeLog.empty' | translate }}</p>
                     } @else {
-                        <div class="tbl-wrap change-log-frame">
-                            <table class="tbl">
-                                <caption class="visually-hidden">Histórico de alterações, mais recentes primeiro</caption>
-                                <thead>
-                                <tr>
-                                    <th scope="col">Data e hora</th>
-                                    <th scope="col">{{ 'changeLog.user' | translate }}</th>
-                                    <th scope="col">{{ 'changeLog.description' | translate }}</th>
-                                    <th scope="col" class="actions-cell"><span class="visually-hidden">{{ 'changeLog.actions' | translate }}</span></th>
-                                </tr>
-                                </thead>
-                                <tbody>
-                                    @for (log of sortedLogs(); track log.id) {
-                                        <tr>
-                                            <td class="change-log-date">
-                                                <time [attr.datetime]="log.createdAt">{{ log.createdAt | date: 'dd/MM/yyyy, HH:mm' }}</time>
-                                            </td>
-                                            <td>
-                                                @if (log.user) {
-                                                    {{ log.user.name }}
-                                                } @else {
-                                                    <span class="soft">{{ 'changeLog.noUser' | translate }}</span>
-                                                }
-                                            </td>
-                                            <td class="change-log-description">{{ log.description }}</td>
-                                            <td class="actions-cell">
-                                                <button appIconButton type="button" size="sm" icon="eye"
-                                                        [label]="'Detalhes da alteração de ' + (log.createdAt | date: 'dd/MM/yyyy, HH:mm')"
-                                                        (click)="openDetails(log)"></button>
-                                            </td>
-                                        </tr>
-                                    }
-                                </tbody>
-                            </table>
+                        <div class="change-log-frame">
+                            <div class="tbl-wrap">
+                                <table class="tbl">
+                                    <caption class="visually-hidden">Histórico de alterações, mais recentes primeiro</caption>
+                                    <thead>
+                                    <tr>
+                                        <th scope="col">Data e hora</th>
+                                        <th scope="col">{{ 'changeLog.user' | translate }}</th>
+                                        <th scope="col">{{ 'changeLog.description' | translate }}</th>
+                                        <th scope="col" class="actions-cell"><span class="visually-hidden">{{ 'changeLog.actions' | translate }}</span></th>
+                                    </tr>
+                                    </thead>
+                                    <tbody>
+                                        @for (log of logs(); track log.id) {
+                                            <tr>
+                                                <td class="change-log-date">
+                                                    <time [attr.datetime]="log.createdAt">{{ log.createdAt | date: 'dd/MM/yyyy, HH:mm' }}</time>
+                                                </td>
+                                                <td>
+                                                    @if (log.user) {
+                                                        {{ log.user.name }}
+                                                    } @else {
+                                                        <span class="soft">{{ 'changeLog.noUser' | translate }}</span>
+                                                    }
+                                                </td>
+                                                <td class="change-log-description">{{ log.description }}</td>
+                                                <td class="actions-cell">
+                                                    <button appIconButton type="button" size="sm" icon="eye"
+                                                            [label]="'Detalhes da alteração de ' + (log.createdAt | date: 'dd/MM/yyyy, HH:mm')"
+                                                            (click)="openDetails(log)"></button>
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            @if (total() > pageSize) {
+                                <app-list-pager
+                                        [page]="page()"
+                                        [pageSize]="pageSize"
+                                        [total]="total()"
+                                        [pageSizeOptions]="[]"
+                                        (pageChange)="setPage($event)"></app-list-pager>
+                            }
                         </div>
                     }
                 </ng-template>
