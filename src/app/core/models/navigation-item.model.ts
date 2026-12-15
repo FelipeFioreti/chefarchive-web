@@ -6,4 +6,5 @@ export interface NavigationItem {
     route?: string;
     badge?: string;
     icon?: IconProp;
+    exact?: boolean;
 }

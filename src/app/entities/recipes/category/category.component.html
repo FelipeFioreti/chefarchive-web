@@ -1,131 +1,110 @@
-<div class="entity-page entity-page--sticky-pagination">
-    <app-page-header
-            [headerText]="'Categorias'"
-            [title]="'Categorias'"
-            [description]="'Organize as categorias usadas para classificar as receitas.'">
-        <button
-                type="button"
-                ngProjectAs="[page-actions]"
-                class="btn btn-primary"
-                (click)="categoryActionsService.goToNew()">
-            <span>{{ 'category.home.createLabel' | translate }}</span>
-        </button>
-    </app-page-header>
+<app-page-header title="Categorias" [breadcrumbs]="[{label: 'Administração'}, {label: 'Categorias'}]">
+    <a appButton page-actions icon="plus" label="Nova categoria" routerLink="/app/categories/new"></a>
+</app-page-header>
 
-    @if (categories().length > 0) {
-        <section class="entity-card entity-list-card entity-list-card--fill">
-            <div class="row justify-content-center flex-grow-1">
-                <div class="table-responsive">
-                    <table class="table table-hover entity-list-table align-middle mb-0">
-                        <thead class="thead-light">
-                        <tr>
-                            <th scope="col">
-                                <span translate="global.field.name"></span>
-                            </th>
-                            <th scope="col" class="text-center">
-                                @if (!isMobile()) {
-                                    <span>Ações</span>
-                                }
-                            </th>
-                        </tr>
-                        </thead>
-                        <tbody>
-
-                            @for (category of categories(); track category.id) {
-
-                                <tr [class.notActive]="!category.deletedAt">
-
-                                    <td [attr.data-label]="'global.field.name' | translate">
-                                        <span class="entity-list-table-title">{{ category.name }}</span>
-                                    </td>
-
-                                    <td class="text-center entity-list-table-actions-cell" [attr.data-label]="isMobile() ? null : 'Ações'">
-                                        <div class="list-actions">
-
-                                            <button type="button"
-                                                    title="{{ 'entity.action.view' | translate }}"
-                                                    aria-label="{{ 'entity.action.view' | translate }}"
-                                                    (click)="goToView(category)"
-                                                    class="btn list-action list-action-view">
-                                                <span class="list-action-icon">
-                                                    <fa-icon icon="list" [fixedWidth]="true"></fa-icon>
-                                                </span>
-                                                @if (!isMobile()) {
-                                                    <span class="list-action-label">{{ 'entity.action.view' | translate }}</span>
-                                                }
-                                            </button>
-
-                                            <button type="button"
-                                                    title="{{ 'entity.action.edit' | translate }}"
-                                                    aria-label="{{ 'entity.action.edit' | translate }}"
-                                                    (click)="goToEdit(category)"
-                                                    class="btn list-action list-action-edit">
-                                                <span class="list-action-icon">
-                                                    <fa-icon icon="edit" [fixedWidth]="true"></fa-icon>
-                                                </span>
-                                                @if (!isMobile()) {
-                                                    <span class="list-action-label">{{ 'entity.action.edit' | translate }}</span>
-                                                }
-                                            </button>
-
-                                            <button type="button"
-                                                    title="{{ 'entity.action.delete' | translate }}"
-                                                    aria-label="{{ 'entity.action.delete' | translate }}"
-                                                    (click)="delete(category)"
-                                                    class="btn list-action list-action-delete">
-                                                <span class="list-action-icon">
-                                                    <fa-icon icon="times" [fixedWidth]="true"></fa-icon>
-                                                </span>
-                                                @if (!isMobile()) {
-                                                    <span class="list-action-label">{{ 'entity.action.delete' | translate }}</span>
-                                                }
-                                            </button>
-                                        </div>
-                                    </td>
-                                </tr>
-
-                            } @empty {
-
-                                <tr>
-                                    <td colspan="3" class="text-center">
-                                        {{ 'category.notFound' | translate }}
-                                    </td>
-                                </tr>
-                            }
-
-                        </tbody>
-                    </table>
-                </div>
-
-            </div>
-        </section>
-
-        <div class="entity-pagination-bar d-flex justify-content-between align-items-center px-3">
-            <span class="entity-pagination-summary text-body-secondary small">
-                @if (isMobile()) {
-                    {{ itemRangeStart() }}-{{ itemRangeEnd() }} de {{ totalItems() }}
-                } @else {
-                    Mostrando {{ itemRangeStart() }}-{{ itemRangeEnd() }} de {{ totalItems() }}
-                }
-            </span>
-
-            <ngb-pagination
-                    class="entity-pagination"
-                    [collectionSize]="totalItems()"
-                    [page]="page()"
-                    [pageSize]="itemsPerPage"
-                    [maxSize]="paginationMaxSize()"
-                    [ellipses]="!isMobile()"
-                    [boundaryLinks]="!isMobile()"
-                    [size]="isMobile() ? 'sm' : 'md'"
-                    (pageChange)="navigateToPage($event)">
-            </ngb-pagination>
-        </div>
+<div class="page-body page-body--tight">
+    @if (!loading() && categories().length === 0) {
+        <app-empty-state
+                title="Nenhuma categoria cadastrada"
+                description="Crie categorias como Sobremesas ou Massas para organizar as receitas."
+                actionLabel="Cadastrar primeira categoria"
+                actionIcon="plus"
+                icon="tags"
+                (actionTriggered)="categoryActionsService.goToNew()"></app-empty-state>
     } @else {
-        <section class="entity-card entity-list-card">
-            <div class="text-center text-body-secondary py-5">
-                {{ 'category.notFound' | translate }}
+        <div class="filter-bar">
+            <div class="input-icon-wrap filter-control filter-control--search">
+                <fa-icon class="input-icon" icon="magnifying-glass" aria-hidden="true"></fa-icon>
+                <input class="form-control" type="search" placeholder="Filtrar por nome…" aria-label="Filtrar categorias"
+                       [value]="list.query()" (input)="setQuery($any($event.target).value)">
             </div>
-        </section>
+            <span class="t-sm soft num filter-total" aria-live="polite">
+                {{ list.total() }} {{ list.total() === 1 ? 'categoria' : 'categorias' }}
+            </span>
+        </div>
+
+        @if (!loading() && list.total() === 0) {
+            <app-empty-state
+                    variant="search"
+                    title="Nenhuma categoria encontrada"
+                    [description]="'Nada corresponde a “' + list.query() + '”.'"
+                    actionLabel="Limpar filtro"
+                    actionIcon="xmark"
+                    (actionTriggered)="setQuery('')"></app-empty-state>
+        } @else {
+            <section class="ca-card tbl-card" [attr.aria-busy]="loading() ? 'true' : null">
+                @if (viewport.isMobile()) {
+                    <ul class="mlist" aria-label="Lista de categorias">
+                        @for (category of list.pageItems(); track category.id) {
+                            <li>
+                                <div class="mlist-main">
+                                    <a class="name" [routerLink]="['/app/categories', category.id, 'view']">{{ category.name }}</a>
+                                    <dl>
+                                        <div><dt>Atualizada</dt><dd>{{ (category.updatedAt ?? category.createdAt) | date: 'dd/MM/yyyy' }}</dd></div>
+                                    </dl>
+                                </div>
+                                <app-row-actions
+                                        large
+                                        [itemName]="category.name || 'categoria'"
+                                        [viewLink]="['/app/categories', category.id, 'view']"
+                                        [editLink]="['/app/categories', category.id, 'edit']"
+                                        (deleteRequested)="delete(category)"></app-row-actions>
+                            </li>
+                        }
+                    </ul>
+                } @else {
+                    <div class="tbl-wrap">
+                        <table class="tbl">
+                            <caption class="visually-hidden">Lista de categorias, página {{ list.currentPage() }} de {{ list.pageCount() }}</caption>
+                            <thead>
+                            <tr>
+                                <th scope="col" aria-sort="ascending">Nome</th>
+                                <th scope="col">Atualizada em</th>
+                                <th scope="col" class="actions-cell"><span class="visually-hidden">Ações</span></th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                                @if (loading()) {
+                                    @for (row of skeletonRows; track row) {
+                                        <tr aria-hidden="true">
+                                            <td><span class="sk" style="width: 180px; height: 16px"></span></td>
+                                            <td><span class="sk" style="width: 84px; height: 14px"></span></td>
+                                            <td></td>
+                                        </tr>
+                                    }
+                                } @else {
+                                    @for (category of list.pageItems(); track category.id) {
+                                        <tr [class.is-active]="openMenuId() === category.id">
+                                            <td><a class="name" [routerLink]="['/app/categories', category.id, 'view']">{{ category.name }}</a></td>
+                                            <td class="muted-cell text-nowrap"
+                                                [title]="((category.updatedAt ?? category.createdAt) | date: 'dd/MM/yyyy, HH:mm') ?? ''">
+                                                {{ (category.updatedAt ?? category.createdAt) | date: 'dd/MM/yyyy' }}
+                                            </td>
+                                            <td class="actions-cell">
+                                                <app-row-actions
+                                                        [itemName]="category.name || 'categoria'"
+                                                        [viewLink]="['/app/categories', category.id, 'view']"
+                                                        [editLink]="['/app/categories', category.id, 'edit']"
+                                                        (openChange)="onMenuToggle(category.id, $event)"
+                                                        (deleteRequested)="delete(category)"></app-row-actions>
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+
+                @if (!loading()) {
+                    <app-list-pager
+                            [page]="list.currentPage()"
+                            [pageSize]="list.pageSize()"
+                            [total]="list.total()"
+                            (pageChange)="list.page.set($event)"
+                            (pageSizeChange)="setPageSize($event)"></app-list-pager>
+                }
+            </section>
+        }
     }
 </div>

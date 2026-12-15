@@ -14,6 +14,8 @@ export class TextareaComponent extends BaseControl<string> {
   readonly rows = input(3);
   readonly maxlength = input<number | null>(null);
   readonly showCount = input(false, { transform: booleanAttribute });
+  readonly ariaLabel = input('');
+  readonly minHeight = input<number | null>(null);
 
   protected readonly value = signal('');
 

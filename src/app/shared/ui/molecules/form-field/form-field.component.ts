@@ -1,13 +1,15 @@
-import { booleanAttribute, ChangeDetectionStrategy, Component, computed, contentChild, input } from '@angular/core';
+import { booleanAttribute, ChangeDetectionStrategy, Component, computed, contentChild, effect, input } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { NgControl, Validators } from '@angular/forms';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { TranslateModule } from '@ngx-translate/core';
 import { of, switchMap } from 'rxjs';
+import { v4 as uuidv4 } from 'uuid';
 import { BaseControl } from '../../atoms/base-control/base-control.directive';
 
 @Component({
   selector: 'app-form-field',
-  imports: [TranslateModule],
+  imports: [TranslateModule, FaIconComponent],
   templateUrl: './form-field.component.html',
   styleUrl: './form-field.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -17,10 +19,11 @@ export class FormFieldComponent {
   readonly for = input('');
   readonly error = input('');
   readonly hint = input('');
-  // Por padrão vem do Validators.required do controle; informe só para sobrescrever.
   readonly required = input<boolean | undefined, unknown>(undefined, {
     transform: (value: unknown) => (value === undefined ? undefined : booleanAttribute(value))
   });
+
+  protected readonly messageId = `app-field-msg-${uuidv4()}`;
 
   private readonly ngControl = contentChild(NgControl, { descendants: true });
   private readonly control = contentChild(BaseControl, { descendants: true });
@@ -49,4 +52,17 @@ export class FormFieldComponent {
 
     return !!this.ngControl()?.hasError('required');
   });
+
+  constructor() {
+    effect(() => {
+      const control = this.control();
+
+      if (!control) {
+        return;
+      }
+
+      control.describedBy.set(this.showError() || this.hint() ? this.messageId : null);
+      control.ariaRequired.set(this.isRequired());
+    });
+  }
 }

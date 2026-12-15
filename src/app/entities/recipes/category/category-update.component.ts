@@ -9,10 +9,12 @@ import {CategoryActionsService} from "./category-actions.service";
 import {CategoriesService} from "../../../core/services/categories.service";
 import {Category, ICategory} from "../../../core/models/category.model";
 import {PageHeaderComponent} from "../../../shared/components/page-header/page-header.component";
+import {ButtonComponent} from '../../../shared/ui/atoms/button/button.component';
 import {
     EntityAuditAccordionComponent
 } from "../../../shared/components/entity-audit-accordion/entity-audit-accordion.component";
 import {AuthService} from "../../../core/services/auth.service";
+import {NotificationService} from "../../../core/services/notification.service";
 import {TextInputComponent} from "../../../shared/ui/atoms/text-input/text-input.component";
 import {FormFieldComponent} from "../../../shared/ui/molecules/form-field/form-field.component";
 
@@ -25,6 +27,7 @@ import {FormFieldComponent} from "../../../shared/ui/molecules/form-field/form-f
         FontAwesomeModule,
         TranslateModule,
         PageHeaderComponent,
+        ButtonComponent,
         EntityAuditAccordionComponent,
         FormFieldComponent,
         TextInputComponent
@@ -37,6 +40,7 @@ export class CategoryUpdateComponent implements OnInit {
     private readonly route = inject(ActivatedRoute);
     private readonly destroyRef = inject(DestroyRef);
     readonly authService = inject(AuthService);
+    private readonly notificationService = inject(NotificationService);
 
     category = signal<ICategory | null>(null);
     isSaving = signal(false);
@@ -66,7 +70,12 @@ export class CategoryUpdateComponent implements OnInit {
 
     save(): void {
         const category = this.category();
-        if (!category) return;
+        if (!category || this.isSaving()) return;
+
+        if (this.editForm.invalid) {
+            this.editForm.markAllAsTouched();
+            return;
+        }
 
         this.isSaving.set(true);
         this.updateCategory(category);
@@ -94,10 +103,12 @@ export class CategoryUpdateComponent implements OnInit {
 
     private onSaveSuccess(category: ICategory): void {
         this.isSaving.set(false);
+        this.notificationService.success('Salvo com sucesso');
         this.categoryActionsService.goToView(category);
     }
 
     private onSaveError(): void {
         this.isSaving.set(false);
+        this.notificationService.error('Não foi possível salvar', 'Confira os dados e tente de novo.');
     }
 }

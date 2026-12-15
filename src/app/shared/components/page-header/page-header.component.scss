@@ -1,8 +1,206 @@
-.card {
-  background: #fff;
+:host {
+  display: block;
+  position: sticky;
+  top: 0;
+  z-index: 1020;
 }
 
-.page-header-copy {
-  max-width: 42rem;
+.ph {
+  min-height: var(--navbar-height);
+  padding: 12px var(--gutter);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  background: var(--header-glass);
+  backdrop-filter: blur(14px) saturate(1.2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  border-bottom: 1px solid var(--border);
+  box-shadow: var(--shadow-xs);
+  transition: box-shadow var(--dur) var(--ease);
 }
 
+:host(.is-scrolled) .ph {
+  box-shadow: var(--shadow-sm);
+}
+
+.ph-row {
+  display: flex;
+  align-items: center;
+  gap: 12px 20px;
+  min-width: 0;
+}
+
+.ph-menu {
+  display: none;
+  flex: 0 0 auto;
+  margin-left: -8px;
+}
+
+.ph-title {
+  flex: 1 1 260px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ph-h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.375rem;
+  line-height: 1.75rem;
+  letter-spacing: -0.015em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.crumbs ol {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 500;
+  color: var(--text-soft);
+
+  li {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  a {
+    color: var(--text-soft);
+    text-decoration: none;
+
+    &:hover {
+      color: var(--accent-ink);
+      text-decoration: underline;
+    }
+  }
+
+  [aria-current] {
+    color: var(--text);
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 32ch;
+  }
+}
+
+.crumbs-sep {
+  color: var(--text-muted);
+  font-size: 0.6rem;
+}
+
+.crumbs-back {
+  display: none;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 600;
+  color: var(--text-soft);
+  text-decoration: none;
+
+  &:hover {
+    color: var(--accent-ink);
+  }
+}
+
+.ph-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex: 0 0 auto;
+
+  ::ng-deep > .btn,
+  ::ng-deep > * > .btn {
+    height: 40px;
+    padding: 0 16px;
+    font-size: 0.90625rem;
+    border-radius: 11px;
+  }
+
+  ::ng-deep > .btn-icon,
+  ::ng-deep > * > .btn-icon {
+    width: 40px;
+    padding: 0;
+  }
+}
+
+@media (max-width: 991.98px) {
+  .ph-menu {
+    display: inline-flex;
+  }
+
+  .ph-row {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .ph {
+    padding: 10px 12px 10px 16px;
+  }
+
+  .ph-row {
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+
+  .crumbs {
+    display: none;
+  }
+
+  .crumbs-back {
+    display: inline-flex;
+  }
+
+  .ph-h1 {
+    font-size: 1.25rem;
+    line-height: 1.625rem;
+  }
+
+  :host(.hide-title-mobile) .ph-h1 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+
+  .ph-actions {
+    gap: 4px;
+
+    ::ng-deep > .btn,
+    ::ng-deep > * > .btn {
+      height: 44px;
+      min-width: 44px;
+      padding: 0 12px;
+      border-radius: 12px;
+    }
+
+    ::ng-deep .btn-label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+
+    ::ng-deep .btn:has(.btn-label) {
+      width: 44px;
+      padding: 0;
+    }
+  }
+}

@@ -1,60 +1,121 @@
-<div class="sidebar" [class.close]="!menuOpen()">
-    <div class="logo-details">
-        <div class="logo">
-            <fa-icon [icon]="'utensils'" class="sidebar-icon"></fa-icon>
+<a class="skip-link" href="#main-content" (click)="$event.preventDefault(); mainContent.focus()">Pular para o conteúdo</a>
+
+<aside class="side offcanvas-lg offcanvas-start" [class.show]="shell.drawerOpen()" [class.collapsed]="collapsed()">
+    <nav class="side-inner" aria-label="Menu principal">
+        <div class="side-brand">
+            <span class="side-logo" aria-hidden="true"><fa-icon icon="utensils"></fa-icon></span>
+            <span class="side-name">ChefArchive</span>
+            <button type="button" class="side-toggle d-lg-none" aria-label="Fechar menu" (click)="closeDrawer()">
+                <fa-icon icon="xmark"></fa-icon>
+            </button>
+            <button
+                    type="button"
+                    class="side-toggle d-none d-lg-grid"
+                    [attr.aria-label]="collapsed() ? 'Expandir menu' : 'Recolher menu'"
+                    [attr.aria-expanded]="!collapsed()"
+                    [ngbTooltip]="collapsed() ? 'Expandir menu' : ''"
+                    placement="end"
+                    container="body"
+                    [openDelay]="300"
+                    (click)="toggleCollapsed()">
+                <fa-icon [icon]="collapsed() ? 'angles-right' : 'angles-left'"></fa-icon>
+            </button>
         </div>
-        <fa-icon [icon]="'bars'" id="btn" class="sidebar-icon sidebar-toggle" (click)="toggleMenu()"></fa-icon>
-    </div>
-    <ul class="nav-links">
-        @for (item of navigation(); track item.label) {
-            <li [class.showMenu]="isSubMenuOpen(item.label)">
-                <a [routerLink]="item.route"
-                   routerLinkActive="active"
-                   [routerLinkActiveOptions]="{ exact: true }"
-                   (click)="handleNavigation()">
-                    <fa-icon [icon]="item.icon" class="sidebar-icon" [fixedWidth]="true"></fa-icon>
-                    <span class="link_name">{{ item.label }}</span>
-                </a>
 
-            </li>
-        }
+        <div class="side-search" role="search">
+            <fa-icon class="side-search__icon" icon="magnifying-glass" aria-hidden="true"></fa-icon>
+            <input
+                    #screenSearch
+                    type="search"
+                    placeholder="Buscar tela…"
+                    aria-label="Buscar tela no menu"
+                    autocomplete="off"
+                    [value]="query()"
+                    (input)="query.set($any($event.target).value)"
+                    (keydown)="onSearchKeydown($event)">
+            <kbd aria-hidden="true">/</kbd>
+        </div>
+        <button
+                type="button"
+                class="side-search-btn"
+                aria-label="Buscar tela"
+                ngbTooltip="Buscar tela"
+                placement="end"
+                container="body"
+                [openDelay]="300"
+                (click)="focusScreenSearch()">
+            <fa-icon icon="magnifying-glass"></fa-icon>
+        </button>
 
-        <li>
-            <div class="profile-details">
-                <div class="profile-content">
-                    <span class="profile-initials">{{ authService.getDisplayName()?.slice(0, 1) }}</span>
-                </div>
-                <div class="name-job">
-                    <div class="profile_name">{{ authService.getDisplayName() }}</div>
-                    <div class="job">{{ authService.isAdmin() ? 'Administrador' : 'Usuário' }}</div>
-                </div>
-                <fa-icon [icon]="'right-from-bracket'" class="sidebar-icon sidebar-signout" (click)="signOut()"></fa-icon>
+        <div class="side-scroll">
+            @for (section of visibleSections(); track section.label) {
+                @if (section.label) {
+                    <div class="side-group"><span>{{ section.label }}</span></div>
+                }
+                <ul class="side-nav">
+                    @for (entry of section.items; track entry.item.route) {
+                        <li>
+                            <a
+                                    class="side-link"
+                                    [routerLink]="entry.item.route"
+                                    routerLinkActive="active"
+                                    ariaCurrentWhenActive="page"
+                                    [routerLinkActiveOptions]="{ exact: !!entry.item.exact }"
+                                    [attr.aria-label]="entry.item.label"
+                                    [ngbTooltip]="entry.item.label"
+                                    [disableTooltip]="!collapsed()"
+                                    placement="end"
+                                    container="body"
+                                    [openDelay]="300">
+                                <fa-icon class="side-link__icon" [icon]="entry.item.icon!" [fixedWidth]="true" aria-hidden="true"></fa-icon>
+                                <span class="lbl">{{ entry.parts.pre }}@if (entry.parts.hit) {<mark>{{ entry.parts.hit }}</mark>}{{ entry.parts.post }}</span>
+                            </a>
+                        </li>
+                    }
+                </ul>
+            } @empty {
+                <p class="side-empty lbl">Nenhuma tela encontrada para “{{ query() }}”.</p>
+            }
+        </div>
+
+        <div class="side-foot">
+            <span class="avatar" aria-hidden="true">{{ initial() }}</span>
+            <div class="side-user">
+                <b>{{ displayName() }}</b>
+                <span>{{ roleLabel() }}</span>
             </div>
-        </li>
+            <button
+                    type="button"
+                    class="side-icon-btn"
+                    [attr.aria-label]="themeService.theme() === 'dark' ? 'Usar tema claro' : 'Usar tema escuro'"
+                    [ngbTooltip]="themeService.theme() === 'dark' ? 'Tema claro' : 'Tema escuro'"
+                    placement="end"
+                    container="body"
+                    [openDelay]="300"
+                    (click)="toggleTheme()">
+                <fa-icon [icon]="themeService.theme() === 'dark' ? 'sun' : 'moon'"></fa-icon>
+            </button>
+            <button
+                    type="button"
+                    class="side-icon-btn"
+                    aria-label="Sair"
+                    ngbTooltip="Sair"
+                    placement="end"
+                    container="body"
+                    [openDelay]="300"
+                    (click)="signOut()">
+                <fa-icon icon="right-from-bracket"></fa-icon>
+            </button>
+        </div>
+    </nav>
+</aside>
 
-    </ul>
-</div>
+@if (shell.drawerOpen()) {
+    <div class="offcanvas-backdrop fade show d-lg-none" aria-hidden="true" (click)="closeDrawer()"></div>
+}
 
-<button
-        type="button"
-        class="sidebar-backdrop"
-        [class.sidebar-backdrop--visible]="isMobile() && menuOpen()"
-        (click)="closeMenu()"
-        aria-label="Fechar menu">
-</button>
-
-<section class="home-section">
-    <button
-            type="button"
-            class="mobile-menu-button"
-            [class.mobile-menu-button--hidden]="menuOpen()"
-            (click)="toggleMenu()"
-            aria-label="Abrir menu">
-        <fa-icon [icon]="'bars'"></fa-icon>
-    </button>
-
-    <main class="shell-content px-3 px-lg-4 py-3">
-        <router-outlet></router-outlet>
+<div class="shell-main" [class.shell-main--collapsed]="collapsed()">
+    <main #mainContent id="main-content" class="shell-content" tabindex="-1">
+        <router-outlet (activate)="onPageChange()"></router-outlet>
     </main>
-</section>
-
+</div>

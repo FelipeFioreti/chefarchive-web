@@ -1,9 +1,9 @@
 {
   "global": {
-    "title": "Recipes",
+    "title": "ChefArchive",
     "loading": "Carregando...",
     "menu": {
-      "home": "Inicio",
+      "home": "Início",
       "entities": "Entidades",
       "recipes": "Receitas",
       "categories": "Categorias",
@@ -17,14 +17,14 @@
       "id": "ID",
       "uuid": "UUID",
       "name": "Nome",
-      "abbreviation": "Abreviacao",
+      "abbreviation": "Abreviação",
       "type": "Tipo",
       "email": "E-mail",
       "password": "Senha",
-      "description": "Descricao",
+      "description": "Descrição",
       "createdDate": "Criado em",
       "lastModifiedDate": "Alterado em",
-      "showAbbreviation": "Exibir abreviacao"
+      "showAbbreviation": "Exibir abreviação"
     },
     "action": {
       "save": "Salvar",
@@ -43,11 +43,11 @@
         "authenticated": "Autenticado com sucesso"
       },
       "error": {
-        "required": "Este campo e obrigatorio.",
+        "required": "Este campo é obrigatório.",
         "minlength": "Este campo deve ter pelo menos {min} caracteres.",
-        "maxlength": "Este campo nao pode ter mais de {max} caracteres.",
-        "email": "Informe um e-mail valido.",
-        "invalid": "Valor invalido."
+        "maxlength": "Este campo não pode ter mais de {max} caracteres.",
+        "email": "Informe um e-mail válido.",
+        "invalid": "Valor inválido."
       }
     },
     "select": {
@@ -56,7 +56,7 @@
       "addTag": "Adicionar item",
       "loading": "Carregando...",
       "clearAll": "Limpar tudo",
-      "dropdownLabel": "Lista de opcoes"
+      "dropdownLabel": "Lista de opções"
     }
   },
   "entity": {
@@ -66,10 +66,11 @@
       "view": "Visualizar",
       "save": "Salvar",
       "cancel": "Cancelar",
-      "back": "Voltar"
+      "back": "Voltar",
+      "close": "Fechar"
     },
     "delete": {
-      "title": "Confirmar operacao de exclusao",
+      "title": "Confirmar exclusão",
       "question": "Tem certeza de que deseja excluir este item?",
       "questionWithName": "Tem certeza de que deseja excluir \"{{ name }}\"?"
     },
@@ -77,12 +78,13 @@
       "title": "Detalhes"
     },
     "panels": {
-      "audit": "Auditoria"
+      "audit": "Auditoria",
+      "changeLog": "Histórico de alterações"
     },
     "validation": {
-      "required": "Este campo e obrigatorio.",
+      "required": "Este campo é obrigatório.",
       "minlength": "Este campo deve ter pelo menos {{ min }} caracteres.",
-      "maxlength": "Este campo nao pode ter mais de {{ max }} caracteres."
+      "maxlength": "Este campo não pode ter mais de {{ max }} caracteres."
     }
   },
   "recipe": {
@@ -90,29 +92,28 @@
       "title": "Detalhes da Receita"
     },
     "home": {
-      "createLabel": "Criar receita",
+      "createLabel": "Nova receita",
       "editLabel": "Editar receita"
     },
-    "description": "Descricao",
-    "basicInfo": "Informacoes da receita",
-    "basicInfoHint": "Defina a identificacao e a descricao da receita.",
+    "description": "Descrição",
+    "basicInfo": "Informações básicas",
+    "basicInfoHint": "Defina a identificação e a descrição da receita.",
     "ingredients": "Ingredientes",
     "ingredientsHint": "Informe a quantidade e a unidade de cada ingrediente.",
     "addIngredient": "Adicionar ingrediente",
     "removeIngredient": "Remover ingrediente",
     "ingredientName": "Ingrediente",
-    "ingredientNamePlaceholder": "Nome do ingrediente",
+    "ingredientNamePlaceholder": "Ex.: Farinha de trigo",
     "quantityPlaceholder": "Quantidade",
     "quantity": "Quantidade",
     "unitPlaceholder": "Unidade",
     "unit": "Unidade",
-    "actions": "Acoes",
-    "steps": "Passo a passo",
+    "actions": "Ações",
+    "steps": "Modo de preparo",
     "stepsHint": "Arraste os passos para definir a ordem de preparo.",
     "addStep": "Adicionar passo",
     "removeStep": "Remover passo",
-    "dragStep": "Arraste para alterar a ordem",
-    "stepPlaceholder": "Descreva o preparo deste passo",
+    "stepPlaceholder": "Descreva o que fazer neste passo",
     "noIngredients": "Nenhum ingrediente cadastrado.",
     "noSteps": "Nenhum passo cadastrado.",
     "category": "Categoria",
@@ -125,7 +126,7 @@
     },
     "home": {
       "title": "Categorias",
-      "createLabel": "Criar categoria",
+      "createLabel": "Nova categoria",
       "editLabel": "Editar categoria"
     },
     "notFound": "Nenhuma categoria encontrada"
@@ -136,22 +137,30 @@
     },
     "home": {
       "title": "Unidades",
-      "createLabel": "Criar unidade",
+      "createLabel": "Nova unidade",
       "editLabel": "Editar unidade"
     },
     "notFound": "Nenhuma unidade encontrada"
   },
   "auth": {
+    "layout": {
+      "sampleNumber": "Ficha nº 012",
+      "sampleCategory": "Sobremesas",
+      "sampleTitle": "Pudim de leite",
+      "quoteTitle": "Toda receita boa merece ser guardada.",
+      "quoteText": "Organize ingredientes, passos e o histórico de cada ajuste em um só lugar.",
+      "or": "ou"
+    },
     "field": {
       "name": "Nome",
-      "email": "Email",
+      "email": "E-mail",
       "password": "Senha",
       "newPassword": "Nova senha",
-      "confirmPassword": "Confirmacao"
+      "confirmPassword": "Confirmar senha"
     },
     "placeholder": {
       "name": "Seu nome",
-      "email": "email@gmail.com",
+      "email": "voce@exemplo.com",
       "password": "Sua senha segura",
       "passwordMinLength": "Ao menos 6 caracteres",
       "confirmPassword": "Repita a senha",
@@ -159,7 +168,7 @@
     },
     "validation": {
       "name": "Informe seu nome.",
-      "email": "Informe um email valido.",
+      "email": "Informe um e-mail válido.",
       "passwordMinLength": "A senha precisa ter ao menos 6 caracteres.",
       "confirmPassword": "Confirme sua senha.",
       "confirmNewPassword": "Confirme sua nova senha.",
@@ -169,51 +178,72 @@
       "tooManyRequests": "Muitas tentativas seguidas. Aguarde alguns minutos e tente novamente."
     },
     "login": {
-      "headerText": "Acesso",
-      "title": "Entre em Chef Archive",
-      "forgotPassword": "Esqueceu a senha?",
+      "title": "Que bom ter você de volta",
+      "forgotPassword": "Esqueci a senha",
       "submit": "Entrar",
-      "submitting": "Entrando...",
-      "footerText": "Novo por aqui?",
-      "footerLink": "Crie sua conta",
-      "error": "Nao foi possivel autenticar com as credenciais informadas."
+      "submitting": "Entrando…",
+      "footerText": "Ainda não tem conta?",
+      "footerLink": "Criar conta",
+      "error": "Não foi possível entrar com o e-mail e a senha informados.",
+      "subtitle": "Entre para acessar seu arquivo de receitas."
     },
     "signUp": {
-      "headerText": "Cadastro",
       "title": "Crie sua conta",
       "submit": "Criar conta",
-      "submitting": "Criando conta...",
-      "footerText": "Ja tem acesso?",
+      "submitting": "Criando conta…",
+      "footerText": "Já tem conta?",
       "footerLink": "Entrar",
-      "error": "Nao foi possivel concluir o cadastro.",
+      "error": "Não foi possível concluir o cadastro.",
       "successTitle": "Conta criada",
-      "successMessage": "Agora voce pode entrar e comecar a catalogar receitas."
+      "successMessage": "Agora você pode entrar e começar a guardar suas receitas.",
+      "subtitle": "Leva menos de um minuto e é de graça."
     },
     "forgotPassword": {
-      "headerText": "Recuperacao",
       "title": "Esqueceu a senha?",
-      "description": "Informe o email da sua conta e enviaremos um link para voce escolher uma nova senha.",
+      "description": "Informe o e-mail da sua conta. O link vale por 30 minutos.",
       "sentPrefix": "Se existir uma conta com",
-      "sentSuffix": ", enviamos um link para redefinir a senha. O link vale por 30 minutos. Confira tambem a caixa de spam.",
+      "sentSuffix": ", enviamos um link para redefinir a senha. O link vale por 30 minutos. Confira também a caixa de spam.",
       "submit": "Enviar link",
-      "submitting": "Enviando...",
+      "submitting": "Enviando…",
       "footerText": "Lembrou a senha?",
       "footerLink": "Entrar",
-      "error": "Nao foi possivel enviar o link de redefinicao."
+      "error": "Não foi possível enviar o link de redefinição.",
+      "subtitle": "Vamos enviar um link para você escolher uma nova senha."
     },
     "resetPassword": {
-      "headerText": "Recuperacao",
       "title": "Escolha uma nova senha",
-      "invalidLink": "Link de redefinicao invalido. Use o link recebido por email ou solicite um novo.",
+      "invalidLink": "Link de redefinição inválido. Use o link recebido por e-mail ou solicite um novo.",
       "requestNewLink": "Solicitar novo link",
       "submit": "Redefinir senha",
-      "submitting": "Salvando...",
+      "submitting": "Salvando…",
       "footerText": "Lembrou a senha?",
       "footerLink": "Entrar",
-      "expiredLink": "Este link e invalido, ja foi usado ou expirou. Solicite um novo link.",
-      "error": "Nao foi possivel redefinir a senha.",
+      "expiredLink": "Este link é inválido, já foi usado ou expirou. Solicite um novo link.",
+      "error": "Não foi possível redefinir a senha.",
       "successTitle": "Senha redefinida",
-      "successMessage": "Entre com a sua nova senha."
+      "successMessage": "Entre com a sua nova senha.",
+      "subtitle": "Use pelo menos 6 caracteres."
+    }
+  },
+  "changeLog": {
+    "loading": "Carregando histórico…",
+    "error": "Não foi possível carregar o histórico de alterações.",
+    "empty": "Nenhuma alteração registrada.",
+    "noFieldChanges": "Nenhum campo alterado.",
+    "type": "Tipo",
+    "description": "Descrição",
+    "user": "Alterado por",
+    "noUser": "Não identificado",
+    "date": "Data",
+    "actions": "Ações",
+    "field": "Campo",
+    "before": "Antes",
+    "after": "Depois",
+    "value": "Valor",
+    "change": {
+      "CREATE": "Criação",
+      "UPDATE": "Alteração",
+      "DELETE": "Exclusão"
     }
   }
 }

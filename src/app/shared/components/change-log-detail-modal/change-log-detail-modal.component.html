@@ -1,0 +1,52 @@
+@if (log; as entry) {
+    <div class="change-log-modal">
+        <div class="change-log-modal__head">
+            <div class="d-flex flex-column gap-1 min-w-0">
+                <h2 class="t-h2" id="change-log-modal-title">Detalhes da alteração</h2>
+                <div class="change-log-modal__meta">
+                    <span class="chip chip-sm {{ changeChipClass[entry.change] }}">
+                        {{ 'changeLog.change.' + entry.change | translate }}
+                    </span>
+                    <time class="num" [attr.datetime]="entry.createdAt">{{ entry.createdAt | date: 'dd/MM/yyyy, HH:mm:ss' }}</time>
+                    <span>
+                        {{ 'changeLog.user' | translate }}:
+                        @if (entry.user) {
+                            <strong>{{ entry.user.name }}</strong>
+                        } @else {
+                            {{ 'changeLog.noUser' | translate }}
+                        }
+                    </span>
+                </div>
+                @if (entry.description) {
+                    <p class="t-sm soft">{{ entry.description }}</p>
+                }
+            </div>
+
+            <button appIconButton type="button" icon="xmark" label="Fechar" (click)="close()"></button>
+        </div>
+
+        <div class="change-log-modal__body">
+            @for (diff of diffs; track diff.field) {
+                <section class="diff">
+                    <h3 class="diff__field">{{ diff.field }}</h3>
+                    <div class="diff__grid">
+                        <div class="diff__box diff__box--before">
+                            <span class="t-over">{{ 'changeLog.before' | translate }}</span>
+                            <app-change-log-value [value]="diff.before" variant="before"></app-change-log-value>
+                        </div>
+                        <div class="diff__box diff__box--after">
+                            <span class="t-over">{{ 'changeLog.after' | translate }}</span>
+                            <app-change-log-value [value]="diff.after" variant="after"></app-change-log-value>
+                        </div>
+                    </div>
+                </section>
+            } @empty {
+                <p class="soft mb-0">{{ 'changeLog.noFieldChanges' | translate }}</p>
+            }
+        </div>
+
+        <div class="change-log-modal__foot">
+            <button appButton type="button" variant="secondary" ngbAutofocus icon="xmark" [label]="'entity.action.close' | translate" (click)="close()"></button>
+        </div>
+    </div>
+}

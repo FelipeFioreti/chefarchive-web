@@ -1,0 +1,128 @@
+@if (viewport.isMobile()) {
+    <button appIconButton type="button" class="nsearch-trigger" icon="magnifying-glass" label="Buscar receitas" (click)="openDialog()"></button>
+} @else {
+    <div class="nsearch" role="search">
+        <div class="input-icon-wrap">
+            @if (pending()) {
+                <span class="input-icon spinner-border spinner-border-sm nsearch-spinner" aria-hidden="true"></span>
+            } @else {
+                <fa-icon class="input-icon" icon="magnifying-glass" aria-hidden="true"></fa-icon>
+            }
+            <input
+                    #searchInput
+                    class="form-control nsearch-input"
+                    type="search"
+                    placeholder="Buscar receitas…"
+                    aria-label="Buscar receitas"
+                    role="combobox"
+                    aria-autocomplete="list"
+                    autocomplete="off"
+                    [attr.aria-controls]="listId"
+                    [attr.aria-expanded]="showPanel()"
+                    [attr.aria-activedescendant]="activeId()"
+                    [value]="query()"
+                    (focus)="onFocus()"
+                    (input)="onInput($any($event.target).value)"
+                    (keydown)="onKeydown($event)">
+            @if (!query()) {
+                <kbd class="nsearch-kbd" aria-hidden="true">{{ isMac ? '⌘K' : 'Ctrl K' }}</kbd>
+            }
+        </div>
+
+        @if (showPanel()) {
+            <div class="nsearch-pop">
+                <ng-container *ngTemplateOutlet="resultsTpl; context: {compact: false}"></ng-container>
+                <div class="nsearch-foot" aria-hidden="true">
+                    <span><kbd>↑</kbd><kbd>↓</kbd>navegar</span>
+                    <span><kbd>Enter</kbd>abrir</span>
+                    <span><kbd>Esc</kbd>fechar</span>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+<ng-template #resultsTpl let-compact="compact">
+    <div [id]="listId" role="listbox" aria-label="Resultados da busca" class="nsearch-list" [class.nsearch-list--mobile]="compact">
+        @if (results().length) {
+            <div class="nsearch-group" aria-hidden="true">Receitas</div>
+            @for (result of results(); track result.recipe.id; let i = $index) {
+                <a
+                        class="nsearch-opt"
+                        role="option"
+                        tabindex="-1"
+                        [id]="listId + '-opt-' + i"
+                        [class.is-active]="i === activeIndex()"
+                        [attr.aria-selected]="i === activeIndex()"
+                        [href]="'/app/recipes/' + result.recipe.id + '/view'"
+                        (mouseenter)="setActive(i)"
+                        (click)="$event.preventDefault(); openRecipe(result.recipe)">
+                    <span class="mono mono-sm" aria-hidden="true">{{ result.initial }}</span>
+                    <span class="nsearch-name">
+                        {{ result.parts.pre }}<mark>{{ result.parts.hit }}</mark>{{ result.parts.post }}
+                        <span class="nsearch-meta">{{ result.meta }}</span>
+                    </span>
+                </a>
+            }
+            <a class="nsearch-all" href="/app/recipes" (click)="$event.preventDefault(); viewAll()">
+                <span>Ver todos os {{ total() }} resultados em Receitas</span>
+                <fa-icon icon="arrow-right" aria-hidden="true"></fa-icon>
+            </a>
+        } @else if (pending()) {
+            <p class="nsearch-empty" role="status">Buscando…</p>
+        } @else {
+            <p class="nsearch-empty" role="status">Nenhuma receita encontrada para “{{ query() }}”.</p>
+        }
+    </div>
+</ng-template>
+
+<ng-template #dialogTpl>
+    <div class="nsearch-dialog">
+        <h2 class="visually-hidden" [id]="listId + '-title'">Buscar receitas</h2>
+        <div class="nsearch-dialog__bar">
+            <button appIconButton type="button" icon="arrow-left" label="Voltar" (click)="closeDialog()"></button>
+            <div class="input-icon-wrap flex-grow-1">
+                <fa-icon class="input-icon" icon="magnifying-glass" aria-hidden="true"></fa-icon>
+                <input
+                        ngbAutofocus
+                        class="form-control"
+                        type="search"
+                        placeholder="Buscar receitas…"
+                        aria-label="Buscar receitas"
+                        role="combobox"
+                        aria-autocomplete="list"
+                        autocomplete="off"
+                        enterkeyhint="search"
+                        [attr.aria-controls]="listId"
+                        [attr.aria-expanded]="showPanel()"
+                        [attr.aria-activedescendant]="activeId()"
+                        [value]="query()"
+                        (input)="onInput($any($event.target).value)"
+                        (keydown)="onKeydown($event)">
+            </div>
+            @if (query()) {
+                <button appIconButton type="button" icon="xmark" label="Limpar busca" (click)="clear()"></button>
+            }
+        </div>
+
+        <div class="nsearch-dialog__body">
+            @if (showPanel()) {
+                <ng-container *ngTemplateOutlet="resultsTpl; context: {compact: true}"></ng-container>
+            } @else if (recent().length) {
+                <div class="nsearch-group">Buscas recentes</div>
+                <ul class="nsearch-recent">
+                    @for (term of recent(); track term) {
+                        <li>
+                            <button type="button" (click)="applyRecent(term)">
+                                <fa-icon icon="clock-rotate-left" aria-hidden="true"></fa-icon>
+                                {{ term }}
+                            </button>
+                        </li>
+                    }
+                </ul>
+            } @else {
+                <p class="nsearch-empty">Digite pelo menos 2 letras do nome da receita.</p>
+            }
+        </div>
+    </div>
+</ng-template>

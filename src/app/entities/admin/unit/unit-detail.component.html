@@ -1,49 +1,55 @@
 @if (unit(); as unitRef) {
-    <div class="entity-page">
-        <app-page-header
-                [headerText]="'global.menu.units' | translate"
-                [title]="'unit.detail.title' | translate">
-            <button
-                    type="button"
-                    ngProjectAs="[page-actions]"
-                    class="btn btn-primary d-inline-flex align-items-center gap-2 px-3"
-                    [routerLink]="['/app/units', unitRef.id, 'edit']">
-                <fa-icon icon="pencil-alt"></fa-icon>
-                <span>{{ 'entity.action.edit' | translate }}</span>
-            </button>
+    <app-page-header
+            [title]="unitRef.name || 'Unidade'"
+            [breadcrumbs]="[{label: 'Administração'}, {label: 'Unidades de medida', link: '/app/units'}, {label: unitRef.name || 'Unidade'}]">
+        <a appButton page-actions variant="secondary" icon="pen" label="Editar" [routerLink]="['/app/units', unitRef.id, 'edit']"></a>
+        <button appButton page-actions type="button" variant="outline-danger" icon="trash-can" label="Excluir" (click)="delete(unitRef)"></button>
+    </app-page-header>
 
-            <button
-                    type="button"
-                    ngProjectAs="[page-actions]"
-                    class="btn btn-outline-secondary d-inline-flex align-items-center gap-2 px-3"
-                    (click)="previousState()">
-                <fa-icon icon="arrow-left"></fa-icon>
-                <span>{{ 'entity.action.back' | translate }}</span>
-            </button>
-        </app-page-header>
-
-        <section class="entity-card entity-card-hero">
-            <div class="d-grid gap-4">
-
-                <div class="entity-detail-grid">
-                    <article class="entity-detail-item">
-                        <span class="entity-detail-item-label">{{ 'global.field.name' | translate }}</span>
-                        <strong class="entity-detail-item-value">{{ unitRef.name }}</strong>
-                    </article>
-
-                    <article class="entity-detail-item">
-                        <span class="entity-detail-item-label">{{ 'global.field.abbreviation' | translate }}</span>
-                        <strong class="entity-detail-item-value">{{ unitRef.abbreviation || '-' }}</strong>
-                    </article>
-
-                    <article class="entity-detail-item">
-                        <span class="entity-detail-item-label">{{ 'global.field.showAbbreviation' | translate }}</span>
-                        <strong class="entity-detail-item-value"><app-bool-icon [value]="unitRef.showAbbreviation"/></strong>
-                    </article>
+    <div class="page-body">
+        <section class="ca-card entity-summary" aria-label="Resumo da unidade">
+            <span class="mono mono-lg" aria-hidden="true">{{ (unitRef.abbreviation || unitRef.name || '?').slice(0, 3) }}</span>
+            <div class="entity-summary__body">
+                <dl class="kv-grid">
+                    <div>
+                        <dt>{{ 'global.field.name' | translate }}</dt>
+                        <dd class="fw-semibold">{{ unitRef.name }}</dd>
+                    </div>
+                    <div>
+                        <dt>{{ 'global.field.abbreviation' | translate }}</dt>
+                        <dd>
+                            @if (unitRef.abbreviation) {
+                                <code class="code-pill">{{ unitRef.abbreviation }}</code>
+                            } @else {
+                                —
+                            }
+                        </dd>
+                    </div>
+                    <div>
+                        <dt>{{ 'global.field.showAbbreviation' | translate }}</dt>
+                        <dd class="d-flex align-items-center gap-2">
+                            <app-bool-icon [value]="unitRef.showAbbreviation"/>
+                            {{ unitRef.showAbbreviation ? 'Sim' : 'Não' }}
+                        </dd>
+                    </div>
+                </dl>
+                <hr class="rule">
+                <div class="meta">
+                    @if (unitRef.createdAt) {
+                        <span><fa-icon [icon]="['far', 'calendar']" aria-hidden="true"></fa-icon>Criada em {{ unitRef.createdAt | date: 'dd/MM/yyyy' }}</span>
+                    }
+                    @if (unitRef.updatedAt) {
+                        <span><fa-icon icon="clock-rotate-left" aria-hidden="true"></fa-icon>Atualizada em {{ unitRef.updatedAt | date: 'dd/MM/yyyy, HH:mm' }}</span>
+                    }
                 </div>
             </div>
         </section>
 
-        <app-entity-audit-accordion [entity]="unitRef" [collapsed]="false"></app-entity-audit-accordion>
+        <section class="ca-card audit-panel" aria-label="Auditoria e histórico">
+            <app-entity-audit-accordion [entity]="unitRef"></app-entity-audit-accordion>
+            @if (authService.isAdmin()) {
+                <app-entity-change-log [entityType]="entityType" [entityUuid]="unitRef.uuid"></app-entity-change-log>
+            }
+        </section>
     </div>
 }

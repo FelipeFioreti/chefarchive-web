@@ -1,3 +1,9 @@
-<div class="alert py-3 px-3 mb-0" [class]="'alert-' + variant()">
-  <ng-content />
+<div class="alert mb-0" [class]="'alert-' + variant()" [attr.role]="role()">
+  <fa-icon class="alert-icon" [icon]="icon()" aria-hidden="true"></fa-icon>
+  <div class="alert-body">
+    @if (title()) {
+      <strong class="alert-title d-block">{{ title() }}</strong>
+    }
+    <ng-content />
+  </div>
 </div>

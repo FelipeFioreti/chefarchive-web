@@ -1,15 +1,25 @@
-<div class="toast-outlet">
-  @for (toast of notificationService.messages(); track toast.id) {
-    <article class="toast" [class.toast--success]="toast.tone === 'success'" [class.toast--error]="toast.tone === 'error'">
-      <div class="toast__copy">
-        <strong>{{ toast.title }}</strong>
-        <p>{{ toast.message }}</p>
-      </div>
+<div class="toast-outlet" aria-live="polite">
+    @for (toast of notificationService.messages(); track toast.id) {
+        <article
+                class="ca-toast ca-toast--{{ toast.tone }}"
+                [attr.role]="toast.tone === 'error' || toast.tone === 'warning' ? 'alert' : 'status'">
+            <span class="ca-toast__icon" aria-hidden="true">
+                <fa-icon [icon]="iconFor(toast.tone)"></fa-icon>
+            </span>
 
-      <button type="button" class="toast__close" (click)="dismiss(toast.id)" aria-label="Fechar">
-        Fechar
-      </button>
-    </article>
-  }
+            <div class="ca-toast__copy">
+                <strong>{{ toast.title }}</strong>
+                @if (toast.message) {
+                    <p>{{ toast.message }}</p>
+                }
+                @if (toast.action; as action) {
+                    <button type="button" class="ca-toast__action" (click)="runAction(toast.id, action.handler)">
+                        {{ action.label }}
+                    </button>
+                }
+            </div>
+
+            <button appIconButton type="button" size="sm" class="ca-toast__close" icon="xmark" label="Fechar notificação" (click)="dismiss(toast.id)"></button>
+        </article>
+    }
 </div>
-

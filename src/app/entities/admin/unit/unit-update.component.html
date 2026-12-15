@@ -1,73 +1,54 @@
 @if (unit(); as currentUnit) {
-    <div class="entity-page">
-        <app-page-header
-                [headerText]="'global.menu.units' | translate"
-                [title]="(currentUnit.id ? 'unit.home.editLabel' : 'unit.home.createLabel') | translate">
-            <button
-                    type="button"
-                    ngProjectAs="[page-actions]"
-                    class="btn btn-outline-secondary d-inline-flex align-items-center gap-2 px-3"
-                    (click)="cancel()">
-                <fa-icon icon="ban"></fa-icon>
-                <span>{{ 'entity.action.cancel' | translate }}</span>
-            </button>
+    <app-page-header
+            [title]="currentUnit.id ? 'Editar unidade' : 'Nova unidade'"
+            [breadcrumbs]="currentUnit.id
+                ? [{label: 'Administração'}, {label: 'Unidades de medida', link: '/app/units'}, {label: currentUnit.name || 'Unidade', link: ['/app/units', currentUnit.id, 'view']}, {label: 'Editar'}]
+                : [{label: 'Administração'}, {label: 'Unidades de medida', link: '/app/units'}, {label: 'Nova unidade'}]">
+        <button appButton page-actions type="button" variant="secondary" icon="xmark" [label]="'entity.action.cancel' | translate" [disabled]="isSaving()" (click)="cancel()"></button>
+        <button appButton page-actions type="submit" form="unit-form" icon="check" label="Salvar" loadingText="Salvando…" [loading]="isSaving()"></button>
+    </app-page-header>
 
-            <button
-                    type="submit"
-                    form="unit-form"
-                    ngProjectAs="[page-actions]"
-                    class="btn btn-primary d-inline-flex align-items-center gap-2 px-3"
-                    [disabled]="editForm.invalid || isSaving()">
-                <fa-icon icon="save"></fa-icon>
-                <span>{{ 'entity.action.save' | translate }}</span>
-            </button>
-        </app-page-header>
+    <div class="page-body">
+        <form id="unit-form" class="ca-card short-form" novalidate (ngSubmit)="save()" [formGroup]="editForm"
+              aria-labelledby="unit-form-title">
+            <div class="section-heading">
+                <span class="section-index" aria-hidden="true"><fa-icon icon="scale-balanced"></fa-icon></span>
+                <h2 id="unit-form-title" class="t-h2">Dados da unidade</h2>
+            </div>
 
-        <section class="entity-card">
-            <form
-                    id="unit-form"
-                    name="editForm"
-                    role="form"
-                    class="entity-form"
-                    novalidate
-                    (ngSubmit)="save()"
-                    [formGroup]="editForm">
+            <div class="unit-grid">
+                <app-form-field [label]="'global.field.name' | translate">
+                    <app-text-input formControlName="name" [maxlength]="50" placeholder="Ex.: Xícara"/>
+                    <ng-container fieldErrors>
+                        @if (editForm.get('name')?.errors?.['maxlength']) {
+                            <small>{{ 'entity.validation.maxlength' | translate: {max: 50} }}</small>
+                        }
+                    </ng-container>
+                </app-form-field>
 
-                <div class="row g-4">
-                    <app-form-field class="col-lg-8" [label]="'global.field.name' | translate">
-                        <app-text-input formControlName="name" [maxlength]="50"/>
+                <app-form-field [label]="'global.field.abbreviation' | translate">
+                    <app-text-input formControlName="abbreviation" [maxlength]="10" placeholder="Ex.: xíc."/>
+                    <ng-container fieldErrors>
+                        @if (editForm.get('abbreviation')?.errors?.['maxlength']) {
+                            <small>{{ 'entity.validation.maxlength' | translate: {max: 10} }}</small>
+                        }
+                    </ng-container>
+                </app-form-field>
+            </div>
 
-                        <ng-container fieldErrors>
-                            @if (editForm.get('name')?.errors?.['minlength']) {
-                                <small>{{ 'entity.validation.minlength' | translate: {min: 1} }}</small>
-                            }
-                            @if (editForm.get('name')?.errors?.['maxlength']) {
-                                <small>{{ 'entity.validation.maxlength' | translate: {max: 50} }}</small>
-                            }
-                        </ng-container>
-                    </app-form-field>
-
-                    <app-form-field class="col-lg-4" [label]="'global.field.abbreviation' | translate">
-                        <app-text-input formControlName="abbreviation" [maxlength]="10"/>
-
-                        <ng-container fieldErrors>
-                            @if (editForm.get('abbreviation')?.errors?.['maxlength']) {
-                                <small>{{ 'entity.validation.maxlength' | translate: {max: 10} }}</small>
-                            }
-                        </ng-container>
-                    </app-form-field>
-
-                    <div class="col-12">
-                        <app-checkbox formControlName="showAbbreviation" variant="switch">
-                            {{ 'global.field.showAbbreviation' | translate }}
-                        </app-checkbox>
-                    </div>
-                </div>
-            </form>
-        </section>
+            <label class="option-card" for="unit-show-abbreviation">
+                <input id="unit-show-abbreviation" type="checkbox" class="form-check-input" formControlName="showAbbreviation">
+                <span class="d-flex flex-column gap-1">
+                    <span class="t-sm fw-bold">Exibir abreviação nas receitas</span>
+                    <span class="t-cap soft">Prévia: <b class="text-body">{{ preview() }}</b></span>
+                </span>
+            </label>
+        </form>
 
         @if (currentUnit.id) {
-            <app-entity-audit-accordion [entity]="currentUnit"></app-entity-audit-accordion>
+            <section class="ca-card audit-panel" aria-label="Auditoria">
+                <app-entity-audit-accordion [entity]="currentUnit"></app-entity-audit-accordion>
+            </section>
         }
     </div>
 }

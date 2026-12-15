@@ -1,0 +1,28 @@
+<div ngbDropdown container="body" placement="bottom-end bottom-start top-end" (openChange)="openChange.emit($event)">
+    <button
+            appIconButton
+            type="button"
+            icon="ellipsis"
+            [label]="'Ações para ' + itemName()"
+            [size]="large() ? 'md' : 'sm'"
+            ngbDropdownToggle
+            aria-haspopup="menu"></button>
+    <div ngbDropdownMenu role="menu">
+        @if (viewLink(); as link) {
+            <a ngbDropdownItem role="menuitem" [routerLink]="$any(link)">
+                <fa-icon icon="eye" aria-hidden="true"></fa-icon>Ver
+            </a>
+        }
+        @if (editLink(); as link) {
+            <a ngbDropdownItem role="menuitem" [routerLink]="$any(link)">
+                <fa-icon icon="pen" aria-hidden="true"></fa-icon>Editar
+            </a>
+        }
+        @if (canDelete()) {
+            <div class="dropdown-divider" role="separator"></div>
+            <button ngbDropdownItem type="button" role="menuitem" class="dropdown-item--danger" (click)="deleteRequested.emit()">
+                <fa-icon icon="trash-can" aria-hidden="true"></fa-icon>Excluir
+            </button>
+        }
+    </div>
+</div>

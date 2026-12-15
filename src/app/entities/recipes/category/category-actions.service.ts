@@ -1,40 +1,36 @@
-import {DestroyRef, inject, Injectable} from '@angular/core';
+import {inject, Injectable} from '@angular/core';
 import {Router} from '@angular/router';
-import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
-import {ICategory} from "../../../core/models/category.model";
-import {CategoriesService} from "../../../core/services/categories.service";
-import {NgbModal} from "@ng-bootstrap/ng-bootstrap";
-import {TranslateService} from "@ngx-translate/core";
-import {
-    GenericActionModalComponent
-} from "../../../shared/components/generic-action-modal/generic-action-modal.component";
+import {NgbModal} from '@ng-bootstrap/ng-bootstrap';
+
+import {ICategory} from '../../../core/models/category.model';
+import {CategoriesService} from '../../../core/services/categories.service';
+import {NotificationService} from '../../../core/services/notification.service';
+import {RecipeCatalogService} from '../../../core/services/recipe-catalog.service';
+import {GenericActionModalComponent} from '../../../shared/components/generic-action-modal/generic-action-modal.component';
 
 @Injectable({providedIn: 'root'})
 export class CategoryActionsService {
-    private readonly destroyRef = inject(DestroyRef);
     private readonly categoriesService = inject(CategoriesService);
+    private readonly catalog = inject(RecipeCatalogService);
+    private readonly notificationService = inject(NotificationService);
     private readonly router = inject(Router);
     private readonly modalService = inject(NgbModal);
-    private readonly translateService = inject(TranslateService);
 
-    delete(category: ICategory, successCallback?: Function): void {
-        const modalRef = this.modalService.open(GenericActionModalComponent, {
-            backdrop: 'static',
-            windowClass: 'app-top-modal'
+    delete(category: ICategory, successCallback?: () => void): void {
+        const modalRef = GenericActionModalComponent.open(this.modalService, {
+            title: 'Excluir categoria?',
+            message: 'A categoria',
+            itemName: category.name || 'sem nome',
+            hint: 'deixará de aparecer nos cadastros. Esta ação não pode ser desfeita.',
+            actionLabel: 'Excluir categoria',
+            loadingLabel: 'Excluindo…',
+            action: () => this.categoriesService.delete(category.id!)
         });
 
-        modalRef.componentInstance.title = this.translateService.instant('entity.delete.title');
-        modalRef.componentInstance.message =
-            this.translateService.instant('entity.delete.questionWithName', {
-                name: category.name || this.translateService.instant('category.detail.title')
-            });
-        modalRef.componentInstance.actionLabel = this.translateService.instant('entity.action.delete');
-
-        modalRef.componentInstance.confirmed.subscribe(() => {
-            this.categoriesService
-                .delete(category.id!)
-                .pipe(takeUntilDestroyed(this.destroyRef))
-                .subscribe((result) => successCallback && successCallback(result));
+        modalRef.closed.subscribe(() => {
+            this.catalog.invalidate();
+            this.notificationService.success('Categoria excluída', `“${category.name}” foi removida.`);
+            successCallback?.();
         });
     }
 

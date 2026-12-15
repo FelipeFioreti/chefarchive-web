@@ -1,0 +1,45 @@
+<div class="pager-bar">
+    <div class="pager-info">
+        <span class="t-sm soft num" aria-live="polite">
+            Mostrando <b>{{ start() }}–{{ end() }}</b> de <b>{{ total() }}</b>
+        </span>
+        @if (viewport.isWide() && pageSizeOptions().length > 1) {
+            <label class="pager-size">
+                <span class="visually-hidden">Itens por página</span>
+                <select class="form-select" (change)="changeSize($any($event.target).value)">
+                    @for (option of pageSizeOptions(); track option) {
+                        <option [value]="option" [selected]="option === pageSize()">{{ option }} por página</option>
+                    }
+                </select>
+            </label>
+        }
+    </div>
+
+    @if (pageCount() > 1) {
+        <nav class="pager" aria-label="Paginação">
+            <button type="button" class="pg" aria-label="Página anterior" [disabled]="page() <= 1" (click)="go(page() - 1)">
+                <fa-icon icon="chevron-left" aria-hidden="true"></fa-icon>
+            </button>
+            @if (!viewport.isMobile()) {
+                @for (token of pages(); track $index) {
+                    @if (token === 'gap') {
+                        <span class="pg pg-gap" aria-hidden="true">…</span>
+                    } @else {
+                        <button
+                                type="button"
+                                class="pg"
+                                [class.active]="token === page()"
+                                [attr.aria-current]="token === page() ? 'page' : null"
+                                [attr.aria-label]="'Página ' + token"
+                                (click)="go(token)">{{ token }}</button>
+                    }
+                }
+            } @else {
+                <span class="pg-count t-sm soft num">{{ page() }} / {{ pageCount() }}</span>
+            }
+            <button type="button" class="pg" aria-label="Próxima página" [disabled]="page() >= pageCount()" (click)="go(page() + 1)">
+                <fa-icon icon="chevron-right" aria-hidden="true"></fa-icon>
+            </button>
+        </nav>
+    }
+</div>

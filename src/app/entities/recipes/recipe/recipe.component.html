@@ -1,125 +1,141 @@
-<div class="entity-page entity-page--sticky-pagination">
-    <app-page-header
-            [headerText]="'Receitas'"
-            [title]="'Receitas'"
-            [description]="'Consulte, edite e acompanhe as receitas cadastradas.'">
-        <button
-                type="button"
-                ngProjectAs="[page-actions]"
-                class="btn btn-primary"
-                (click)="recipeActionsService.goToNew()">
-            <span>{{ 'recipe.home.createLabel' | translate }}</span>
-        </button>
-    </app-page-header>
+<app-page-header title="Receitas" [breadcrumbs]="[{label: 'Início', link: '/app/home'}, {label: 'Receitas'}]">
+    <a appButton page-actions icon="plus" label="Nova receita" routerLink="/app/recipes/new"></a>
+</app-page-header>
 
-    @if (recipes().length > 0) {
-        <section class="entity-card entity-list-card entity-list-card--fill">
-            <div class="row justify-content-center flex-grow-1">
-                <div class="table-responsive">
-                    <table class="table table-hover entity-list-table align-middle mb-0">
-                        <thead class="thead-light">
-                        <tr>
-                            <th scope="col">
-                                <span>{{ 'global.field.name' | translate }}</span>
-                            </th>
-                            <th scope="col" class="text-center">
-                                @if (!isMobile()) {
-                                    <span>Ações</span>
-                                }
-                            </th>
-                        </tr>
-                        </thead>
-                        <tbody>
-
-                            @for (recipe of recipes(); track recipe.id) {
-
-                                <tr [class.notActive]="!recipe.deletedAt">
-
-                                    <td [attr.data-label]="'global.field.name' | translate">
-                                        <span class="entity-list-table-title">{{ recipe.name }}</span>
-                                    </td>
-
-                                    <td class="text-center entity-list-table-actions-cell" [attr.data-label]="isMobile() ? null : 'Ações'">
-                                        <div class="list-actions">
-                                            <button
-                                                    type="button"
-                                                    title="{{ 'entity.action.view' | translate }}"
-                                                    aria-label="{{ 'entity.action.view' | translate }}"
-                                                    (click)="goToView(recipe)"
-                                                    class="btn list-action list-action-view">
-                                                <span class="list-action-icon">
-                                                    <fa-icon icon="list" [fixedWidth]="true"></fa-icon>
-                                                </span>
-                                                @if (!isMobile()) {
-                                                    <span class="list-action-label">{{ 'entity.action.view' | translate }}</span>
-                                                }
-                                            </button>
-
-                                            <button
-                                                    type="button"
-                                                    title="{{ 'entity.action.edit' | translate }}"
-                                                    aria-label="{{ 'entity.action.edit' | translate }}"
-                                                    (click)="goToEdit(recipe)"
-                                                    class="btn list-action list-action-edit">
-                                                <span class="list-action-icon">
-                                                    <fa-icon icon="edit" [fixedWidth]="true"></fa-icon>
-                                                </span>
-                                                @if (!isMobile()) {
-                                                    <span class="list-action-label">{{ 'entity.action.edit' | translate }}</span>
-                                                }
-                                            </button>
-
-                                            <button
-                                                    type="button"
-                                                    title="{{ 'entity.action.delete' | translate }}"
-                                                    aria-label="{{ 'entity.action.delete' | translate }}"
-                                                    (click)="delete(recipe)"
-                                                    class="btn list-action list-action-delete">
-                                                <span class="list-action-icon">
-                                                    <fa-icon icon="times" [fixedWidth]="true"></fa-icon>
-                                                </span>
-                                                @if (!isMobile()) {
-                                                    <span class="list-action-label">{{ 'entity.action.delete' | translate }}</span>
-                                                }
-                                            </button>
-                                        </div>
-                                    </td>
-                                </tr>
-
-                            }
-
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </section>
-
-        <div class="entity-pagination-bar d-flex justify-content-between align-items-center px-3">
-            <span class="entity-pagination-summary text-body-secondary small">
-                @if (isMobile()) {
-                    {{ itemRangeStart() }}-{{ itemRangeEnd() }} de {{ totalItems() }}
-                } @else {
-                    Mostrando {{ itemRangeStart() }}-{{ itemRangeEnd() }} de {{ totalItems() }}
-                }
-            </span>
-
-            <ngb-pagination
-                    class="entity-pagination"
-                    [collectionSize]="totalItems()"
-                    [page]="page()"
-                    [pageSize]="itemsPerPage"
-                    [maxSize]="paginationMaxSize()"
-                    [ellipses]="!isMobile()"
-                    [boundaryLinks]="!isMobile()"
-                    [size]="isMobile() ? 'sm' : 'md'"
-                    (pageChange)="navigateToPage($event)">
-            </ngb-pagination>
-        </div>
+<div class="page-body page-body--tight">
+    @if (!loading() && !query() && total() === 0) {
+        <app-empty-state
+                title="Nenhuma receita por aqui"
+                description="Cadastre a primeira receita para começar o seu arquivo."
+                actionLabel="Cadastrar primeira receita"
+                actionIcon="plus"
+                (actionTriggered)="newRecipe()"></app-empty-state>
     } @else {
-        <section class="entity-card entity-list-card">
-            <div class="text-center text-body-secondary py-5">
-                {{ 'recipe.notFound' | translate }}
+        <div class="filter-bar">
+            <form class="input-icon-wrap filter-control filter-control--search" role="search"
+                  (submit)="$event.preventDefault(); search(searchInput.value)">
+                <fa-icon class="input-icon" icon="magnifying-glass" aria-hidden="true"></fa-icon>
+                <input #searchInput class="form-control" type="search" placeholder="Buscar receitas…" aria-label="Buscar receitas"
+                       enterkeyhint="search" autocomplete="off" [value]="query()">
+            </form>
+            <span class="t-sm soft num filter-total" aria-live="polite">{{ totalLabel() }}</span>
+        </div>
+
+        @if (query()) {
+            <div class="active-filters" aria-label="Filtros ativos">
+                <span class="chip chip-remove">
+                    Busca: {{ query() }}
+                    <button type="button" [attr.aria-label]="'Remover busca ' + query()" (click)="clearQuery()">
+                        <fa-icon icon="xmark" aria-hidden="true"></fa-icon>
+                    </button>
+                </span>
             </div>
-        </section>
+        }
+
+        @if (!loading() && total() === 0) {
+            <app-empty-state
+                    variant="search"
+                    title="Nenhuma receita encontrada"
+                    description="Nenhuma receita bate com a busca. Tente outros termos ou limpe a busca."
+                    actionLabel="Limpar busca"
+                    actionIcon="xmark"
+                    (actionTriggered)="clearQuery()"></app-empty-state>
+        } @else {
+            <section class="ca-card tbl-card" [class.is-refreshing]="refreshing() && !loading()"
+                     [attr.aria-busy]="loading() ? 'true' : null">
+                @if (viewport.isMobile()) {
+                    <ul class="mlist" aria-label="Lista de receitas">
+                        @if (loading()) {
+                            @for (row of skeletonRows; track row) {
+                                <li aria-hidden="true">
+                                    <div class="mlist-main">
+                                        <span class="sk" style="width: 70%; height: 18px"></span>
+                                        <span class="sk" style="width: 50%; height: 14px"></span>
+                                    </div>
+                                </li>
+                            }
+                        } @else {
+                            @for (recipe of recipes(); track recipe.id) {
+                                <li>
+                                    <div class="mlist-main">
+                                        <a class="name" [routerLink]="['/app/recipes', recipe.id, 'view']">{{ recipe.name }}</a>
+                                        <dl>
+                                            <div><dt>Categoria</dt><dd>{{ recipe.category?.name || '—' }}</dd></div>
+                                            <div><dt>Ingredientes</dt><dd>{{ recipe.ingredients?.length ?? 0 }}</dd></div>
+                                        </dl>
+                                    </div>
+                                    <app-row-actions
+                                            large
+                                            [itemName]="recipe.name || 'receita'"
+                                            [viewLink]="['/app/recipes', recipe.id, 'view']"
+                                            [editLink]="['/app/recipes', recipe.id, 'edit']"
+                                            (deleteRequested)="delete(recipe)"></app-row-actions>
+                                </li>
+                            }
+                        }
+                    </ul>
+                } @else {
+                    <div class="tbl-wrap">
+                        <table class="tbl">
+                            <caption class="visually-hidden">Lista de receitas, página {{ page() }} de {{ pageCount() }}</caption>
+                            <thead>
+                            <tr>
+                                <th scope="col">Nome</th>
+                                <th scope="col">Categoria</th>
+                                @if (!viewport.isTablet()) {
+                                    <th scope="col" class="text-end">Ingredientes</th>
+                                }
+                                <th scope="col" class="actions-cell"><span class="visually-hidden">Ações</span></th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                                @if (loading()) {
+                                    @for (row of skeletonRows; track row) {
+                                        <tr aria-hidden="true">
+                                            <td><span class="sk" style="width: 220px; height: 16px"></span></td>
+                                            <td><span class="sk" style="width: 90px; height: 24px; border-radius: 999px"></span></td>
+                                            @if (!viewport.isTablet()) {
+                                                <td><span class="sk ms-auto" style="width: 24px; height: 14px"></span></td>
+                                            }
+                                            <td></td>
+                                        </tr>
+                                    }
+                                } @else {
+                                    @for (recipe of recipes(); track recipe.id) {
+                                        <tr [class.is-active]="openMenuId() === recipe.id">
+                                            <td class="cell-name">
+                                                <a class="name" [routerLink]="['/app/recipes', recipe.id, 'view']">{{ recipe.name }}</a>
+                                            </td>
+                                            <td><span class="chip chip-outline">{{ recipe.category?.name || 'Sem categoria' }}</span></td>
+                                            @if (!viewport.isTablet()) {
+                                                <td class="muted-cell text-end">{{ recipe.ingredients?.length ?? 0 }}</td>
+                                            }
+                                            <td class="actions-cell">
+                                                <app-row-actions
+                                                        [itemName]="recipe.name || 'receita'"
+                                                        [viewLink]="['/app/recipes', recipe.id, 'view']"
+                                                        [editLink]="['/app/recipes', recipe.id, 'edit']"
+                                                        (openChange)="onMenuToggle(recipe.id, $event)"
+                                                        (deleteRequested)="delete(recipe)"></app-row-actions>
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+
+                @if (!loading()) {
+                    <app-list-pager
+                            [page]="page()"
+                            [pageSize]="pageSize()"
+                            [total]="total()"
+                            [pageSizeOptions]="pageSizes"
+                            (pageChange)="setPage($event)"
+                            (pageSizeChange)="setPageSize($event)"></app-list-pager>
+                }
+            </section>
+        }
     }
 </div>
